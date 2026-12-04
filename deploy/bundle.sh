@@ -34,7 +34,7 @@ echo "3/3 Copying the manifests and scripts..."
 cp deploy/k3s/*.yaml "$out/k3s/"
 rm -f "$out/k3s/secret.yaml"                              # never ship a filled-in secret, even if one exists locally
 cp deploy/https/*.yaml "$out/https/"
-cp deploy/vm-setup.sh "$out/"
+cp deploy/vm-setup.sh deploy/update.sh "$out/"
 cp scripts/smoke-test.py "$out/scripts/"
 cp src/test/resources/github/webhook-issues-opened.json "$out/fixtures/"
 # Repositories kept out of the public copy (your test repos): vm-setup.sh deletes their data right after the restore.
@@ -46,4 +46,4 @@ du -sh "$out"/* | sed 's|'"$out"'/||'
 echo
 echo "Done: $out"
 echo "Next: scp -i <your-key> -r $out ubuntu@<vm-ip>:~   then on the VM: cd triage-bundle && HOST=... ./vm-setup.sh"
-echo "(vm-setup.sh lists the environment variables it needs at the top.)"
+echo "(vm-setup.sh lists the environment variables it needs at the top. To update a running site: HOST=... ./update.sh)"
