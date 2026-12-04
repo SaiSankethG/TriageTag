@@ -36,6 +36,9 @@ if [ "$code" != "200" ]; then
   exit 1
 fi
 mkdir -p src/test/resources/github && cp fixtures/webhook-issues-opened.json src/test/resources/github/
-PUBLIC=1 BASE_URL="https://$HOST" python3 -I scripts/smoke-test.py
+# The smoke test signs a test webhook and makes an admin call, so it needs the app's own two secrets. Read them from the
+# Kubernetes Secret on this VM (never printed, never written to disk) instead of asking for them again.
+secret() { kubectl -n triage get secret triage-secrets -o "jsonpath={.data.$1}" | base64 -d; }
+GITHUB_WEBHOOK_SECRET=$(secret GITHUB_WEBHOOK_SECRET) TRIAGE_ADMIN_TOKEN=$(secret TRIAGE_ADMIN_TOKEN) PUBLIC=1 BASE_URL="https://$HOST" python3 -I scripts/smoke-test.py
 echo
 echo "Done: https://$HOST. Set the GitHub App's webhook URL to https://$HOST/webhooks/github"
