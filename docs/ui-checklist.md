@@ -90,3 +90,6 @@ small monospace, identical card styles, header position, console errors) on `/`,
   and removed at sai's request). Header: dark fill is the gradient's top colour (#2B1B39, 88%, blurred); sticky at the top on
   screens wider than 720px (phones: scrolls away, it wraps to two rows); in-page links get 84px scroll padding; the Reports
   list sticks at 80px. 301 tests and static checks pass; no sideways scroll at 375px.
+- Deploy-day copy (4 Dec 2026): "Coming soon" removed. Install links go to https://github.com/apps/triagetag-sai/installations/new
+  (hero "Install on GitHub", Who it's for); step 1 says earlier issues are loaded for you (installation webhook -> repo job).
+  Step order 1 2 3 4 / 4 3 2 1 at 1280px and 375px with the sticky header; no sideways scroll at 375px.

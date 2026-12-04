@@ -68,7 +68,8 @@ class DemoPageTest {
                 .contains("<section class=\"block band wash-");
         assertThat(landing).contains(".steps > li { min-height: 50vh; }", "class=\"hero-glow\"", "with-grid", "wash-red", "wash-green");
         assertThat(landing).contains("id=\"rail\"", "addEventListener('scroll', request, { passive: true })", "function nudgeTag(");
-        assertThat(landing).contains("Coming soon", "overflow-x: auto; position: relative;");  // App not public yet; no phone sideways scroll   // the step animation does not autoplay for users who turned motion off
+        assertThat(landing).contains("https://github.com/apps/triagetag-sai/installations/new", "overflow-x: auto; position: relative;")
+                .doesNotContain("Coming soon", "coming soon");  // the App is public: real Install links; no phone sideways scroll   // the step animation does not autoplay for users who turned motion off
         assertThat(landing).doesNotContain("innerHTML").doesNotContain("<script src=\"http").doesNotContain("localStorage")
                 .doesNotContain("X-Admin-Token");                 // the landing page only reads
     }
