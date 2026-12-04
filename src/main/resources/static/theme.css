@@ -1,5 +1,5 @@
 /* Shared look for every page: colours, fonts, grain, the hero glow, grid and washes, and the motion rules. Each page links this AFTER its own
-   <style>, so these tokens win. Light = warm paper, dark = ink blue. Fonts (Round 20): Geist for every
+   <style>, so these tokens win. Light = warm paper, dark = purple gradient (was ink blue until 4 Dec 2026). Fonts (Round 20): Geist for every
    heading and text, Geist Mono only in the landing terminal: one family, made for software products. If the fonts don't load, the system fonts below take over. */
 :root {
   --bg: #f3ede1; --paper: #fbf8f1; --paper-2: #f1ebdd; --ink: #1d2433; --muted: #474e5f; --faint: #4a5162;   /* both at least 4.9:1 even where two glows overlap */
@@ -9,6 +9,7 @@
   --red-band: #c0392b; --green-band: #2f7d4f; --blue-band: #2f5f9e;   /* band fills: white text stays readable */
   --red-tint: #f6e1dc; --amber-tint: #f6ead0; --green-tint: #e0eee3; --blue-tint: #e2e9f4;
   --band: #fbf8f2;   /* the lighter section band */
+  --fade: var(--bg); --page-gradient: none; --bar-bg: var(--paper);   /* dark only: the purple page gradient; the hero fade then lets it show */
   --glow-1: rgba(192, 57, 43, .04); --glow-2: rgba(200, 138, 10, .05); --glow-3: rgba(47, 95, 158, .04); --glow-4: rgba(47, 125, 79, .035);   /* light: a third of the earlier glow */
   --wash-red: rgba(192, 57, 43, .06); --wash-blue: rgba(47, 95, 158, .06); --wash-green: rgba(47, 125, 79, .06); --wash-amber: rgba(200, 138, 10, .07);
   --grain: .05;
@@ -21,34 +22,39 @@
 /* Dark: when the system is dark and the visitor hasn't picked light, or when the visitor picked dark (header toggle). */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0e1626; --paper: #152036; --paper-2: #1b2842; --ink: #e5e9f2; --muted: #b1bacd; --faint: #abb5ca;
-    --line: #26355a; --link: #8fb4ff; --focus: #8fb4ff; --grid: rgba(143, 180, 255, .05);
+    --bg: #171032; --paper: #1e1748; --paper-2: #251c52; --ink: #eee9f8; --muted: #cbc3e3; --faint: #c4bcdf;
+    --line: #42347a; --link: #b9c8ff; --focus: #b9c8ff; --grid: rgba(185, 200, 255, .05);
     --red: #e5584a; --amber: #e6a832; --green: #4fae78; --blue: #5b8fd9; --grey: #8892a6;
     --on-band: #ffffff; --on-amber: #1d2433; --amber-text: #e6a832;
     --red-band: #c43d31; --green-band: #2b7d50; --blue-band: #3566b8;
     --red-tint: #3a2026; --amber-tint: #382d16; --green-tint: #17302a; --blue-tint: #172b4d;
-    --band: #172238;
-    --glow-1: rgba(229, 88, 74, .15); --glow-2: rgba(230, 168, 50, .11); --glow-3: rgba(91, 143, 217, .20); --glow-4: rgba(79, 174, 120, .13);
+    --band: rgba(22, 16, 60, .38); --fade: transparent; --bar-bg: #2b1b39; --line-bar: rgba(238, 233, 248, .08);
+    --page-gradient: linear-gradient(180deg, #2e1d3c 0%, #281835 33%, #171032 67%, #100a2b 100%);   /* sai's gradient, dimmed ~50% on 4 Dec 2026 */
+    --glow-1: rgba(229, 88, 74, .10); --glow-2: rgba(230, 168, 50, .07); --glow-3: rgba(91, 143, 217, .13); --glow-4: rgba(79, 174, 120, .09);
     --wash-red: rgba(229, 88, 74, .08); --wash-blue: rgba(91, 143, 217, .09); --wash-green: rgba(79, 174, 120, .08); --wash-amber: rgba(230, 168, 50, .07);
     --grain: .05;
     --sun: inline-block; --moon: none; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0e1626; --paper: #152036; --paper-2: #1b2842; --ink: #e5e9f2; --muted: #b1bacd; --faint: #abb5ca;
-  --line: #26355a; --link: #8fb4ff; --focus: #8fb4ff; --grid: rgba(143, 180, 255, .05);
+  --bg: #171032; --paper: #1e1748; --paper-2: #251c52; --ink: #eee9f8; --muted: #cbc3e3; --faint: #c4bcdf;
+  --line: #42347a; --link: #b9c8ff; --focus: #b9c8ff; --grid: rgba(185, 200, 255, .05);
   --red: #e5584a; --amber: #e6a832; --green: #4fae78; --blue: #5b8fd9; --grey: #8892a6;
   --on-band: #ffffff; --on-amber: #1d2433; --amber-text: #e6a832;
   --red-band: #c43d31; --green-band: #2b7d50; --blue-band: #3566b8;
   --red-tint: #3a2026; --amber-tint: #382d16; --green-tint: #17302a; --blue-tint: #172b4d;
-  --band: #172238;
-  --glow-1: rgba(229, 88, 74, .15); --glow-2: rgba(230, 168, 50, .11); --glow-3: rgba(91, 143, 217, .20); --glow-4: rgba(79, 174, 120, .13);
+  --band: rgba(22, 16, 60, .38); --fade: transparent; --bar-bg: #2b1b39; --line-bar: rgba(238, 233, 248, .08);
+  --page-gradient: linear-gradient(180deg, #2e1d3c 0%, #281835 33%, #171032 67%, #100a2b 100%);   /* sai's gradient, dimmed ~50% on 4 Dec 2026 */
+  --glow-1: rgba(229, 88, 74, .10); --glow-2: rgba(230, 168, 50, .07); --glow-3: rgba(91, 143, 217, .13); --glow-4: rgba(79, 174, 120, .09);
   --wash-red: rgba(229, 88, 74, .08); --wash-blue: rgba(91, 143, 217, .09); --wash-green: rgba(79, 174, 120, .08); --wash-amber: rgba(230, 168, 50, .07);
   --grain: .05;
   --sun: inline-block; --moon: none; color-scheme: dark;
 }
 
 body { font-family: var(--body); background-color: var(--bg); }
+/* Dark theme (4 Dec 2026): a purple gradient behind the whole page, fixed to the window so cards scroll over it.
+   Each page's own `body { background: ... }` comes first; this file is linked after it, so the image here wins. */
+body { background-image: var(--page-gradient); background-attachment: fixed; }
 /* A swinging tag's corners must never make the page scroll sideways. `clip` (not `hidden`) keeps position: sticky working. */
 html, body { overflow-x: clip; }
 /* Fine grain over everything: a tiny SVG noise tile, very faint, on top of the page but never in the way of clicks.
@@ -87,7 +93,7 @@ h1, h2, h3, .condensed, .name, .verdict { font-family: var(--display); font-opti
 .num { font-family: var(--body); font-variant-numeric: tabular-nums; font-size: 1em; letter-spacing: 0; }
 /* In small text the numbers use the text font: no small monospace labels. */
 :where(.small, .sub, .y, .m, .state) .num { font-family: inherit; }
-.bar { background: color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter: blur(6px); }
+.bar { background: color-mix(in srgb, var(--bar-bg) 88%, transparent); backdrop-filter: blur(6px); }
 /* The header's text size is fixed here, not inherited from each page's body size, so the links sit in the same place everywhere. */
 .bar .name { font-size: 21px; }
 .bar nav a { font-size: 15px; line-height: 1.6; }
@@ -151,3 +157,12 @@ h1, h2, h3, .condensed, .name, .verdict { font-family: var(--display); font-opti
 .theme-toggle:hover { color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .theme-toggle svg { width: 18px; height: 18px; }
 .theme-toggle .sun { display: var(--sun); } .theme-toggle .moon { display: var(--moon); }
+/* Dark header (4 Dec 2026): filled with the gradient's top colour, so it blends with the page at the top and stays solid when sticky. */
+.bar { border-bottom-color: var(--line-bar, var(--line)); }
+/* Sticky header (4 Dec 2026, sai): stays at the top while the page scrolls, on screens wider than a phone. On phones the
+   header wraps to two rows, so it scrolls away to keep the small screen for content. Its fill is the page colour at the
+   top (paper in light; in dark the gradient's top colour, which is what sits behind it anyway), slightly see-through and blurred. */
+@media (min-width: 721px) {
+  .bar { position: sticky; top: 0; z-index: 50; }
+  html { scroll-padding-top: 84px; }   /* in-page links (See how it works) land below the header, not under it */
+}

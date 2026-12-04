@@ -3046,3 +3046,22 @@ another component to install and run on a 12 GB VM, for one certificate Traefik 
    the database already has tables) and `kubectl apply` only changes what differs. Running it again fixes a half-finished setup.
 3. *Why ship a database dump instead of loading from GitHub on the VM?* The full backfill plus embeddings took about 18 minutes and
    thousands of GitHub API calls; a restore takes about a minute and gives exactly the data the evaluation numbers came from.
+
+## Dark-mode gradient and sticky header (4 Dec 2026)
+
+**What.** In dark mode the page background is a vertical purple gradient (`--page-gradient` in theme.css) with
+`background-attachment: fixed`, so it stays put while cards scroll over it. Light mode sets the token to `none`. Text tokens
+were re-tuned (lavender muted text and links) so every colour still passes WCAG AA (4.5:1) on the lightest stop. The header
+is `position: sticky; top: 0` above 720px; its fill (`--bar-bg`) is the page colour where it sits, slightly see-through with a
+blur, so it blends at the top and stays readable when content scrolls under it.
+
+**Why tokens, not page CSS.** All four pages share theme.css, so one token change restyles every page, and the three theme
+states (system, forced light, forced dark) stay consistent: each token has a light value on `:root` and dark values in both dark
+blocks.
+
+**Rejected alternative.** Sticky header on phones: it wraps to two rows (about 110px) and would cover about 15% of the screen.
+
+### Likely interview questions
+1. *Why `position: sticky` and not `fixed`?* Sticky keeps the header in the normal layout (no padding hack for the content
+   under it) and only pins it once you scroll; `overflow-x: clip` on html/body (not `hidden`) is what keeps sticky working.
+2. *How did you check contrast on a gradient?* Against the lightest stop, the worst case for light text.

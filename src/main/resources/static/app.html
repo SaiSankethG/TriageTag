@@ -35,7 +35,7 @@
   @media (min-width: 1100px) { .layout { gap: 48px; } }   /* Round 20: 48px between the list and what you read (was 96px + an indent) */
   @media (min-width: 1200px) { .layout { padding-left: 40px; padding-right: 40px; } }   /* Round 21: the same centred 1200px column as the header */
   @media (max-width: 820px) { .layout { grid-template-columns: minmax(0, 1fr); gap: 20px; } .list { max-height: 34vh; } }
-  @media (min-width: 821px) { .picker { position: sticky; top: 16px; } }   /* sticky only beside the report, never on phones */
+  @media (min-width: 821px) { .picker { position: sticky; top: 80px; } }   /* sticky only beside the report, never on phones; 80px clears the sticky header */
 
   /* Picker (the inbox on the left) */
   .picker { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 18px; min-width: 0; }   /* lets the filter row scroll instead of widening the card */

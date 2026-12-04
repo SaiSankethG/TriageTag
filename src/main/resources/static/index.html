@@ -121,7 +121,7 @@
   section.band { --base: var(--band); background: var(--band); }
   /* The first section after the hero fades in from the page colour instead of starting with a hard edge. */
   .hero-glow + section.block.band { border-top: 0; padding-top: 96px;
-    background: linear-gradient(to bottom, var(--bg), transparent 160px), linear-gradient(to bottom, var(--wash, transparent), transparent 80%), var(--base, transparent); }
+    background: linear-gradient(to bottom, var(--fade, var(--bg)), transparent 160px), linear-gradient(to bottom, var(--wash, transparent), transparent 80%), var(--base, transparent); }
 
   /* How to use: steps + animated stage */
   .how { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 560px); gap: 48px; margin-top: 32px; align-items: start; }
