@@ -180,5 +180,16 @@ echo "https://$HOST is up with a valid certificate."
 mkdir -p src/test/resources/github && cp fixtures/webhook-issues-opened.json src/test/resources/github/
 PUBLIC=1 BASE_URL="https://$HOST" python3 -I scripts/smoke-test.py
 
+# The smoke test leaves one test issue (and its report) in Codertocat/Hello-World, which would show on the public Reports
+# list. Remove it, its outbox row and its delivery ids (numbers 800000-899999 are only ever used by the smoke test).
+kubectl -n triage exec -i postgres-0 -- psql -U copilot -d triage -q -v ON_ERROR_STOP=1 <<'SQL'
+BEGIN;
+DELETE FROM issue WHERE repo = 'Codertocat/Hello-World' AND number BETWEEN 800000 AND 899999;
+DELETE FROM outbox_event WHERE message_key LIKE 'Codertocat/Hello-World#8_____';
+DELETE FROM webhook_delivery WHERE repo = 'Codertocat/Hello-World';
+COMMIT;
+SQL
+echo "Removed the smoke test's test issue from the public data."
+
 echo
 echo "Done. Open https://$HOST. Next: set the GitHub App's webhook URL to https://$HOST/webhooks/github"

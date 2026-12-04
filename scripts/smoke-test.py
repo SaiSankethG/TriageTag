@@ -17,7 +17,8 @@ paths (/repo-jobs) answer 404 there on purpose. Those checks are skipped. For th
 `sudo k3s kubectl -n triage port-forward svc/triage-app 8080:80` with BASE_URL=http://localhost:8080.
 
 Leaves test data behind: each run adds one issue (and its report) numbered 800000-899999 in Codertocat/Hello-World (the
-GitHub example repo of the fixture, so the real repos' searches are untouched; it does show up in /repos). To remove it:
+GitHub example repo of the fixture, so the real repos' searches are untouched; it does show up in /repos). vm-setup.sh and
+update.sh remove it right after the test. By hand:
   DELETE FROM issue WHERE repo = 'Codertocat/Hello-World' AND number BETWEEN 800000 AND 899999;
   DELETE FROM outbox_event WHERE message_key LIKE 'Codertocat/Hello-World#8_____';
 
