@@ -5,6 +5,32 @@ likely duplicates (with a score and a second check by an LLM), suggested labels,
 similar issue was already fixed in a later version, and a draft reply grounded in the project's docs. Java 21, Spring Boot 4,
 Kafka, PostgreSQL + pgvector, Claude Haiku 5.5, k3s.
 
+**Live: [triagetag.dev](https://triagetag.dev)** · [Install the GitHub App](https://github.com/apps/triagetag-sai/installations/new) · [Example report](https://triagetag.dev/app.html?repo=spring-projects/spring-boot&number=52465)
+
+> The site runs on one AWS VM that is started when needed; if the link times out, the VM is stopped to save credit.
+
+| Home (light) | A report | Home (dark) |
+|---|---|---|
+| ![Home page, light mode](docs/images/home-light.png) | ![A triage report for spring-boot #52465](docs/images/report.png) | ![Home page, dark mode](docs/images/home-dark.png) |
+
+## Use it on your repository
+
+1. Click **[Install the GitHub App](https://github.com/apps/triagetag-sai/installations/new)** and pick one or more **public**
+   repositories (private repositories are skipped: reports are public pages).
+2. TriageTag queues an "Add repository" job: it loads the repository's past issues and embeds them (minutes for a small
+   repository; Spring Boot's 43,810 issues took about 18 minutes).
+3. When someone opens an issue, its report appears on [triagetag.dev/app.html](https://triagetag.dev/app.html) within seconds:
+   the tag, the best earlier match, what's missing and a draft reply. Nothing is posted on GitHub; you copy what you want.
+
+## What it costs to run
+
+| Item | Cost |
+|---|---|
+| Claude Haiku 5.5 per report | about $0.0001 to $0.001 (1 to 3 short calls); daily cap of 200,000 tokens (about $0.10) |
+| AWS EC2 m7i-flex.large, Sydney | about $2.40 a day running, $0.20 a day stopped (on AWS Free plan credit) |
+| Domain triagetag.dev (Cloudflare, at cost) | $12.20 a year (plus local tax) |
+| Embeddings, similarity, labels | $0: all-MiniLM-L6-v2 runs inside the app |
+
 ## The problem
 
 Maintainers of big open-source projects spend a large part of their time on triage: is this a duplicate, which version is it,
@@ -153,9 +179,9 @@ only); without it, only existing reports can be viewed.
 
 Container image and deployment: `./mvnw spring-boot:build-image` (linux/arm64 by default, `-Dimage.platform=linux/amd64` for Intel VMs; buildpacks, Java 21) and `deploy/k3s/`
 (Postgres and Kafka StatefulSets, the app with startup/liveness/readiness probes, an HTTPS Ingress that routes only the public
-paths, a nightly `pg_dump` CronJob). Two scripts do the deploy: `deploy/bundle.sh` (Mac: image + data + manifests, no secrets)
+paths, a nightly `pg_dump` CronJob). Three scripts do the deploy: `deploy/bundle.sh` (Mac: image + data + manifests, no secrets), `deploy/update.sh` (VM: load a new image and/or move to a new domain, no secrets re-entered)
 and `deploy/vm-setup.sh` (VM: firewall, k3s, Secrets from environment variables, restore, HTTPS with Let's Encrypt or a
-Cloudflare Tunnel, then `scripts/smoke-test.py`). Steps: [docs/m5-report.md](docs/m5-report.md), STOP B.
+Cloudflare Tunnel, then `scripts/smoke-test.py`). Steps: [docs/m5-report.md](docs/m5-report.md), STOP B. Live since 4 Dec 2026 on AWS EC2 (Sydney) at https://triagetag.dev.
 
 ## How it compares
 
@@ -169,6 +195,14 @@ project, not a competitor. What it adds is the part those tools don't publish:
 - **The engineering in the open.** Webhook intake, transactional outbox, Kafka workers, pgvector search, a cost guard, and
   failure tests (database and Kafka outages, load, soak), all in this repository.
 - **Low cost per report.** About $0.001 on Claude Haiku 5.5 (1 to 3 short calls), with similar-issue search and labels needing no AI at all.
+
+**Why not just Claude with the GitHub MCP server?** MCP lets an assistant call GitHub when a person asks in a chat; that is
+enough for a maintainer triaging a few issues by hand. Triage at scale has a different shape: it must run on every new issue
+with nobody chatting (a webhook, not a prompt); it must search the whole history by meaning (the MCP server goes through
+GitHub's keyword search, and an LLM can't read 43,810 issues per request: keyword ranking found the original in the top 3 for
+26.5% of the replayed duplicates, the vector index for 46.2%); it must be cheap and keep working when the LLM is down; and it
+must not post wrong "duplicate" comments on strangers' issues. The two fit together: TriageTag's similar-issue search could be
+offered as an MCP tool.
 
 ## Design decisions
 

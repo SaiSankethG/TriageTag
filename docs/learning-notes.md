@@ -3065,3 +3065,27 @@ blocks.
 1. *Why `position: sticky` and not `fixed`?* Sticky keeps the header in the normal layout (no padding hack for the content
    under it) and only pins it once you scroll; `overflow-x: clip` on html/body (not `hidden`) is what keeps sticky working.
 2. *How did you check contrast on a gradient?* Against the lightest stop, the worst case for light text.
+
+## Updating the live site: deploy/update.sh (4 Dec 2026)
+
+**What.** `vm-setup.sh` builds a VM from nothing; `update.sh` changes a running one. It loads the new image into k3s
+(`k3s ctr images import`), applies the app manifests with the new host name (`sed` replaces the placeholder), restarts the
+Deployment so the pod starts on the new image, waits for `https://$HOST/actuator/health`, runs the public smoke test, then deletes
+the smoke test's own test issue so it never shows on the public Reports list.
+
+**Why it needs no typed secrets.** The smoke test needs the webhook secret and the admin token. They already live in the
+Kubernetes Secret `triage-secrets`, so the script reads them there (`kubectl get secret -o jsonpath | base64 -d`) into the
+test's environment only: never printed, never written to a file.
+
+**Why the same image tag works.** The image keeps its tag, and the Deployment uses `imagePullPolicy: IfNotPresent`: k3s has no
+registry to pull from, so the import replaces the local image and `rollout restart` makes a new pod that uses it.
+
+**Rejected alternative.** Re-running `vm-setup.sh`: it works, but asks for every secret again and repeats steps that are already done.
+
+### Likely interview questions
+1. *How do you deploy a new version without a container registry?* Save the image as a tar, copy it to the VM, import it into
+   k3s's containerd, restart the Deployment.
+2. *How did you move the site to a new domain?* Point the domain's A record at the VM's fixed IP, apply the Ingress with the new
+   host, and Traefik asked Let's Encrypt for a certificate on the first HTTPS request.
+3. *Why did the first real webhook fail after the move?* The GitHub App's webhook secret didn't match the server's, so the
+   signature check rejected it (401), as designed. Copying the server's secret into the App and redelivering fixed it.
