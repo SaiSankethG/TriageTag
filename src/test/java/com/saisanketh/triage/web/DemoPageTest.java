@@ -53,7 +53,8 @@ class DemoPageTest {
         String page = new ClassPathResource("static/app.html").getContentAsString(StandardCharsets.UTF_8);
 
         assertThat(page).contains("href=\"/guide.html\"", "href=\"/\"", "fetch(`/reports/${repo}?limit=50`)");
-        assertThat(guide).contains("How to read a report", "What is posted on GitHub").doesNotContain("<script>");   // no inline script; only the shared theme.js
+        assertThat(guide).contains("How to read a report", "What is posted on GitHub", "Install it on your repository", "Use it on a new issue",
+                "https://github.com/apps/triagetag-sai/installations/new").doesNotContain("free trial phase").doesNotContain("<script>");   // no inline script; only the shared theme.js
     }
 
     @Test
