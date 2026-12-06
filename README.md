@@ -9,7 +9,7 @@ Built with Java 21, Spring Boot 4, Kafka, PostgreSQL + pgvector, Claude Haiku 5.
 
 **Live: [triagetag.dev](https://triagetag.dev)** · [Install the GitHub App](https://github.com/apps/triagetag-sai/installations/new) · [Example report](https://triagetag.dev/app.html?repo=spring-projects/spring-boot&number=52465)
 
-> The site runs on one AWS VM that I start when needed. If the link times out, the VM is stopped to save credit.
+> The site runs on one AWS VM (Sydney). If a link is slow to open, give it a few seconds.
 
 | Home (light) | A report | Home (dark) |
 |---|---|---|

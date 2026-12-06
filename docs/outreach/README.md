@@ -14,7 +14,7 @@ GitHub. Each file shows what the assistant found, checked by hand, including wha
 **How it was run.** All of each project's past issues were loaded and embedded (all-MiniLM-L6-v2). Each new issue was then
 compared only with issues opened before it. The Claude duplicate check runs only when the top match is 90% similar or more.
 Reference docs are set up only for spring-boot, so draft replies here can cite earlier issues but not the project's docs.
-AI cost: 50,347 tokens on Claude Haiku 5.5 for all 30 issues, about $0.05.
+AI cost: 97,629 tokens on Claude Haiku 5.5 for all 50 issues, about $0.10.
 
 ## Sent
 
