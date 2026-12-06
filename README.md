@@ -164,6 +164,9 @@ ignores an AsyncCacheLoader bean in 4.2".
   Kafka or Postgres goes down and comes back.
 - **Cheap.** About $0.001 per report.
 
+- **Tried on 5 other Java projects.** Read-only, on the 10 newest issues of LangChain4j, Spring AI, Spring Security,
+  Quarkus and Keycloak, checked by hand, mistakes included: [outreach results](docs/outreach/README.md).
+
 Details: [replay](docs/m3-results.md), [false alarms](docs/m4-results.md), [hand-scored reports](docs/m4-scoring.md),
 [load and failure tests](docs/stability-report.md).
 
@@ -225,7 +228,7 @@ You need Java 21 and Docker (I use Colima on a Mac). Maven comes with the reposi
    curl -X POST -H "X-Admin-Token: $TRIAGE_ADMIN_TOKEN" localhost:8080/reports/spring-projects/spring-boot/52529   # one report
    curl -X POST -H "X-Admin-Token: $TRIAGE_ADMIN_TOKEN" localhost:8080/eval/spring-projects/spring-boot            # replay (~3 min)
    ```
-8. Run the tests (301; Testcontainers starts its own Postgres and Kafka):
+8. Run the tests (307; Testcontainers starts its own Postgres and Kafka):
    ```bash
    ./mvnw test
    ```
