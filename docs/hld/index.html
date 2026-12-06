@@ -52,7 +52,7 @@ ol li,ul li{margin:4px 0}
 </head>
 <body>
 <nav class="scroll" aria-label="Sections">
-  <a href="#what">What it is</a><a href="#pitch">Interview pitch</a><a href="#reqs">Requirements</a><a href="#map">Architecture</a><a href="#journey">One issue's journey</a><a href="#states">State diagrams</a>
+  <a href="#what">What it is</a><a href="#pitch">Interview pitch</a><a href="#reqs">Requirements</a><a href="#map">Architecture</a><a href="#request">One request</a><a href="#journey">One issue's journey</a><a href="#states">State diagrams</a>
   <a href="#github">GitHub access</a><a href="#use">How people use it</a><a href="#admin">Admin access</a><a href="#claude">Claude</a>
   <a href="#data">Data model</a><a href="#api">APIs</a><a href="#fail">Failures</a><a href="#security">Security</a><a href="#obs">Monitoring</a><a href="#scale">Scaling</a><a href="#tradeoffs">Trade-offs</a><a href="#stack">Tech stack</a><a href="#know">What to know</a>
 </nav>
@@ -153,6 +153,43 @@ flowchart LR
     <li><b>Never lose an event.</b> The event and its "send me" row (the outbox) are saved in one database transaction, so a crash can't save one without the other. The relay then sends it to Kafka.</li>
     <li><b>Never pay twice.</b> GitHub may resend a delivery, and Kafka may deliver a message twice. The delivery id is stored once, and a report is only built if the issue has none yet.</li>
   </ul>
+</div></section>
+
+<section class="band" id="request"><div class="in">
+  <h2>One browser request, hop by hop</h2>
+  <p>Example: a maintainer opens the report for spring-boot issue #52465. The page <code>app.html</code> loads, and its JavaScript asks for the data with <code>GET https://triagetag.dev/reports/spring-projects/spring-boot/52465</code>. The same pod serves both the page and the JSON; the browser runs the page's JavaScript.</p>
+<pre class="mermaid">
+sequenceDiagram
+  autonumber
+  participant B as Browser
+  participant D as Cloudflare DNS
+  participant SG as AWS security group
+  participant T as Traefik (k3s ingress)
+  participant S as Service triage-app
+  participant A as Pod triage-app (Spring Boot)
+  participant P as Pod postgres-0
+  B->>D: where is triagetag.dev?
+  D-->>B: 32.236.178.230 (Elastic IP, DNS only, not proxied)
+  B->>SG: HTTPS to port 443
+  SG->>T: allowed (80 and 443 are open, SSH 22 only from listed IPs)
+  T->>T: TLS ends here (Let's Encrypt certificate)
+  T->>T: Ingress rule: host triagetag.dev, path /reports (Prefix) is public
+  T->>S: http to triage-app:80
+  S->>A: forwards to the pod on 8080 (10.42.0.42)
+  A->>A: AdminTokenFilter lets a GET through
+  A->>A: ReportController: GET /reports/{owner}/{repo}/{number}
+  A->>P: SELECT the triage_report for spring-boot issue 52465 (postgres:5432)
+  P-->>A: the stored report row
+  A-->>B: 200 JSON (back through Service, Traefik, TLS)
+  Note over B: app.html draws the verdict, similar issues, missing details and draft reply
+</pre>
+  <h3>What a blocked request looks like</h3>
+  <ul>
+    <li><b><code>GET https://triagetag.dev/admin.html</code></b> reaches Traefik, but no Ingress rule matches that path, so Traefik answers <b>404</b>. The request never reaches the app.</li>
+    <li><b><code>POST /reports/…</code></b> (re-triage) has a public path, so it reaches the app, but it has no <code>X-Admin-Token</code>, so <code>AdminTokenFilter</code> answers <b>401</b>.</li>
+    <li><b>Admin use</b> skips the public path: an SSH tunnel to the VM, then <code>kubectl port-forward svc/triage-app 9090:80</code>, so the request goes straight to the Service.</li>
+  </ul>
+  <p class="small">Inside the cluster, names like <code>postgres</code> and <code>triage-app</code> are Kubernetes Services. CoreDNS turns them into a stable virtual IP, and kube-proxy sends the traffic to whichever pod is ready. That is why a rolling restart doesn't change any address.</p>
 </div></section>
 
 <section class="band" id="journey"><div class="in">

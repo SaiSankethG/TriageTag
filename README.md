@@ -254,6 +254,28 @@ version). Other repositories show "Not available for this repository" for those 
     Encrypt or a Cloudflare Tunnel, then `scripts/smoke-test.py`.
   - `deploy/update.sh` (VM, later): loads a new image or moves to a new domain. No secrets typed again.
 
+**One request, hop by hop.** A maintainer opens the report for spring-boot #52465; the page's JavaScript fetches
+`GET /reports/spring-projects/spring-boot/52465`. The same pod serves the page and the JSON.
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant B as Browser
+  participant T as Traefik (k3s ingress)
+  participant A as triage-app pod
+  participant P as postgres-0 pod
+  B->>T: HTTPS to 32.236.178.230:443 (Cloudflare DNS, AWS security group allows 443)
+  T->>T: TLS ends (Let's Encrypt), Ingress allows /reports
+  T->>A: Service triage-app:80 to pod port 8080
+  A->>A: AdminTokenFilter lets GET through, ReportController
+  A->>P: read triage_report for issue 52465 (Service postgres:5432)
+  P-->>A: report row
+  A-->>B: 200 JSON, app.html draws the report
+```
+
+A path with no Ingress rule, like `/admin.html`, gets a 404 from Traefik and never reaches the app. Admin use goes
+through an SSH tunnel and `kubectl port-forward`.
+
 Full steps: [docs/m5-report.md](docs/m5-report.md), STOP B. Live since 4 Dec 2026 on AWS EC2 (Sydney) at
 https://triagetag.dev.
 
