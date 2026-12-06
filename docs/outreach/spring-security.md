@@ -31,16 +31,20 @@ Flagged on 6 of 10. Fair for #20212 and #20214 (no version, no logs). Not useful
 
 ## Draft message (sai sends it, in GitHub Discussions)
 
-> **Title:** A read-only triage helper: results on your 10 newest issues
+> **Title:** Tried a small triage tool on your recent issues
 >
-> Hi Spring Security team. I built TriageTag, an open-source assistant that prepares a private triage note when an issue
-> is opened: similar earlier issues, suggested labels, missing details, and a draft reply. It never posts on GitHub
-> unless a maintainer turns that on.
+> Hi Spring Security folks,
 >
-> I ran it read-only on your 10 newest issues. It suggested the right area label (`in: oauth2`) on 5 of 6 issues still waiting
-> for triage, and linked #20232 to #5668, an earlier change to the same check. Full results, including its mistakes:
+> I've been building a side project called TriageTag. It looks at a new GitHub issue and points out older issues that
+> look similar, suggests a label, and flags anything the reporter forgot to include. It's free and open source, and it
+> doesn't post anything on GitHub.
+>
+> I ran it on your 10 latest issues. It picked the right area label (`in: oauth2`) for 5 of the 6 issues still waiting
+> for triage, and it linked #20232 to #5668, an earlier change to the same check. It also got a couple of labels wrong,
+> which I've noted here:
 > https://github.com/SaiSankethG/TriageTag/blob/main/docs/outreach/spring-security.md
 >
-> Would a 2-week read-only trial be useful? If not, no problem, and thanks for Spring Security.
+> If it sounds useful, I'm happy to keep running it on new issues for a couple of weeks and share the notes, no setup
+> needed on your side. If not, no worries. Thanks for all the work on Spring Security!
 >
-> Sai Sanketh
+> Sai

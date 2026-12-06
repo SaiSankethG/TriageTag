@@ -27,16 +27,20 @@ Honest note: #7553 and #7566 are feature requests, where "version missing" is no
 
 ## Draft message (sai sends it, in GitHub Discussions)
 
-> **Title:** A read-only triage helper: results on your 10 newest issues
+> **Title:** Tried a small triage tool on your recent issues, found a duplicate
 >
-> Hi Spring AI team. I built TriageTag, an open-source assistant that prepares a private triage note when an issue is
-> opened: similar earlier issues, missing details, and a draft reply. It never posts on GitHub unless a maintainer turns
-> that on.
+> Hi Spring AI folks,
 >
-> I ran it read-only on your 10 newest issues. The most useful find: #7536 (DeepSeek drops image media) describes the same
-> bug as the open #6978, and #7536 has no reply yet. Full results, including what it got wrong:
+> I've been building a side project called TriageTag. It looks at a new GitHub issue and points out older issues that
+> look similar, plus anything the reporter forgot to include (version, logs, steps). It's free and open source, and it
+> doesn't post anything on GitHub.
+>
+> Out of curiosity I ran it on your 10 latest issues. One thing it caught: #7536 (DeepSeek dropping images) looks like the
+> same bug as #6978 from September, which is still open, and #7536 hasn't had a reply yet. It also got a few things
+> wrong, which I've written down here:
 > https://github.com/SaiSankethG/TriageTag/blob/main/docs/outreach/spring-ai.md
 >
-> Would a 2-week read-only trial be useful to whoever triages new issues? If not, no problem, and thanks for Spring AI.
+> If it sounds useful, I'm happy to keep running it on new issues for a couple of weeks and share the notes, no setup
+> needed on your side. If not, no worries at all. Thanks for all the work on Spring AI!
 >
-> Sai Sanketh
+> Sai
