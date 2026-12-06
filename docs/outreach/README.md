@@ -1,9 +1,10 @@
 # Outreach trial results
 
-On 6 Dec 2026 TriageTag was run, read-only, on the 10 newest issues of five Java projects. Nothing was posted on their
-GitHub. Each file shows what the assistant found, checked by hand, including what it got wrong.
+On 6 Dec 2026 TriageTag was run, read-only, on the 10 newest issues of five Java projects. TriageTag itself posted
+nothing on their GitHub; I shared these results in one discussion per project (see "Sent" below). Each file shows what
+the assistant found, checked by hand, including what it got wrong.
 
-| Project | Earlier issues loaded | Strongest finding | File |
+| Project | Earlier issues loaded (issues only, no PRs) | Strongest finding | File |
 |---|---|---|---|
 | langchain4j/langchain4j | 2,846 | Related earlier fixes for 3 of 10 issues; no clear duplicate | [langchain4j.md](langchain4j.md) |
 | spring-projects/spring-ai | 3,027 | #7536 repeats the open #6978 (DeepSeek drops images); #7536 has no reply yet | [spring-ai.md](spring-ai.md) |
