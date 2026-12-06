@@ -16,8 +16,9 @@ import java.util.Set;
 
 /**
  * Visitor count for the public pages. The pages' shared script (theme.js) sends {@code POST /visits?page=home} once per
- * browser, page and day. Nothing about the visitor is stored. The counts are private: {@code GET /stats/visits} is not
- * routed by the Ingress (404 from the internet, like /admin.html), so they are read on the admin page through the SSH tunnel.
+ * browser, page and day. Nothing about the visitor is stored. The home page shows only the total ({@code GET /visits});
+ * the per-day detail ({@code GET /stats/visits}) is not routed by the Ingress (404 from the internet, like /admin.html),
+ * so it is read on the admin page through the SSH tunnel.
  * Public on purpose (no admin token, see AdminTokenFilter): anyone could add to the count with curl, which is acceptable
  * for a portfolio counter and is said so in the learning notes.
  */
@@ -34,6 +35,10 @@ public class VisitController {
     public record Visits(long total, LocalDate since, List<VisitRepository.Day> lastDays) {
     }
 
+    /** What the public home page shows: just the total and since when. */
+    public record Total(long total, LocalDate since) {
+    }
+
     private final VisitRepository visits;
     private final Clock clock;
 
@@ -45,6 +50,12 @@ public class VisitController {
         }
         visits.add(LocalDate.now(clock.withZone(ZoneOffset.UTC)), page);
         return ResponseEntity.noContent().build();
+    }
+
+    /** Public. Example: {@code curl localhost:8080/visits} → {"total":42,"since":"2026-12-06"} */
+    @GetMapping("/visits")
+    public Total total() {
+        return new Total(visits.total(), visits.firstDay().orElse(null));
     }
 
     /** Private (not routed publicly). Example: {@code curl localhost:8080/stats/visits} → {"total":42,"since":"2026-12-06","lastDays":[...]} */

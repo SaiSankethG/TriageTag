@@ -258,7 +258,7 @@ stateDiagram-v2
       <tr><td><code>triage_report</code></td><td>Report</td><td>issue, matches + scores, labels, missing details, draft, model, prompt versions, tokens</td></tr>
       <tr><td><code>llm_usage</code></td><td>Day</td><td>tokens used, for the daily budget</td></tr>
       <tr><td><code>repo_job</code></td><td>"Add repository" request</td><td>repo, status (QUEUED / RUNNING / DONE / FAILED), step, done / total</td></tr>
-      <tr><td><code>site_visit</code></td><td>Day × page</td><td>visit counter per day and page (private, shown on the admin page); no visitor data</td></tr>
+      <tr><td><code>site_visit</code></td><td>Day × page</td><td>visit counter per day and page (total on the home page, detail on the admin page); no visitor data</td></tr>
       <tr><td><code>repo_setting</code>, <code>posted_comment</code></td><td>Repo / comment</td><td>comment mode (SHADOW / SUGGEST); one comment per issue, reserved before posting</td></tr>
     </tbody>
   </table>
@@ -276,7 +276,7 @@ stateDiagram-v2
       <tr><td><code>GET /repos/{owner}/{repo}/job</code></td><td>Public</td><td>Progress of the "Add repository" job</td></tr>
       <tr><td><code>POST /repo-jobs/…</code>, <code>/backfill/…</code>, <code>/embeddings/…</code>, <code>/docs/…</code></td><td>Admin token</td><td>Load a repo by hand</td></tr>
       <tr><td><code>POST /reports/{owner}/{repo}/{n}</code>, <code>POST /eval/…</code></td><td>Admin token</td><td>Make one report; run the replay evaluation</td></tr>
-      <tr><td><code>POST /visits?page=…</code></td><td>Public (no token, by design)</td><td>Count a page visit once per browser and day</td></tr>
+      <tr><td><code>POST /visits?page=…</code>, <code>GET /visits</code></td><td>Public (no token, by design)</td><td>Count a page visit once per browser and day; read the total for the home page</td></tr>
       <tr><td><code>GET /stats/visits</code></td><td>Not routed publicly (SSH tunnel)</td><td>Visitor totals and the last 30 days, for the admin page</td></tr>
       <tr><td><code>/actuator/health</code>, <code>/actuator/prometheus</code></td><td>Health public; metrics internal only</td><td>Kubernetes probes; metrics for Prometheus</td></tr>
     </tbody>

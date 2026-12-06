@@ -3090,9 +3090,10 @@ registry to pull from, so the import replaces the local image and `rollout resta
 3. *Why did the first real webhook fail after the move?* The GitHub App's webhook secret didn't match the server's, so the
    signature check rejected it (401), as designed. Copying the server's secret into the App and redelivering fixed it.
 
-## Visitor count, private (6 Dec 2026)
+## Visitor count: public total, private detail (6 Dec 2026)
 
-**What.** Every public page counts its visitors; the counts are **private**: shown only on the admin page. Three parts:
+**What.** Every public page counts its visitors. The home page shows the total as a fifth number tile ("N visits to
+this site since 6 Dec 2026", from `GET /visits`); the per-day detail is private, on the admin page. Three parts:
 - **Table `site_visit` (Flyway V13):** one row per UTC day and page (`home`, `reports`, `guide`) with a `visits` counter.
   Nothing about the visitor is stored: no IP, no cookie, no user agent.
 - **`VisitController`:** `POST /visits?page=home` adds one (204; an unknown page is 400). `GET /visits` returns
@@ -3103,8 +3104,8 @@ registry to pull from, so the import replaces the local image and `rollout resta
 - **`theme.js`** (already on every page) sends the POST once per browser, page and day. It remembers the day in
   `localStorage`, so reloading doesn't count again.
 
-**Why private.** sai's call (6 Dec 2026): a small number on a public page looks worse than none. The count can be shown
-publicly later by routing a read endpoint and adding a line to the home page.
+**Public total, private detail.** sai's call (6 Dec 2026): show the total publicly (it can draw people in), keep the per-day
+numbers to the admin page.
 
 **Why an upsert.** Two visits at the same moment would both read "5" and both write "6" if the code did read-then-write.
 `ON CONFLICT … DO UPDATE` lets Postgres add 1 atomically, so no count is lost.

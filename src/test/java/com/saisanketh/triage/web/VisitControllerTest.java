@@ -54,6 +54,10 @@ class VisitControllerTest {
                 .andExpect(jsonPath("$.since").value("2026-12-06"))
                 .andExpect(jsonPath("$.lastDays[0].day").value("2026-12-06"))
                 .andExpect(jsonPath("$.lastDays[0].visits").value(42));
-        mvc.perform(get("/visits")).andExpect(status().isMethodNotAllowed());   // no public read
+        mvc.perform(get("/visits"))                                             // the public read: total only
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(42))
+                .andExpect(jsonPath("$.since").value("2026-12-06"))
+                .andExpect(jsonPath("$.lastDays").doesNotExist());
     }
 }

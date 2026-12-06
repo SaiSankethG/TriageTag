@@ -65,7 +65,8 @@ class DemoPageTest {
         assertThat(landing).contains("href=\"/app.html\">Check issues</a>", "fetch('/repos')", "fetch(`/reports/${repo}?limit=50`)",
                 "Who it's for", "Individual developers", "Engineering teams", "How to use it");
         assertThat(landing).contains("prefers-reduced-motion");
-        assertThat(landing).doesNotContain("/stats/visits");   // visitor counts are private: shown only on the admin page
+        assertThat(landing).contains("id=\"visits\" hidden", "fetch('/visits')")   // the total as a fifth tile, hidden until it loads
+                .doesNotContain("/stats/visits");                                         // the per-day detail is admin-only
         // "How it helps": one tag colour per box (duplicates red, missing details blue, draft amber, already fixed green); bands alternate.
         assertThat(landing).containsSubsequence("benefit red", "benefit blue", "benefit amber", "benefit green")
                 .contains("<section class=\"block band wash-");
