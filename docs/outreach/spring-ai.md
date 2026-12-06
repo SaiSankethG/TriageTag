@@ -25,7 +25,7 @@ Honest note: #7553 and #7566 are feature requests, where "version missing" is no
 - **No docs:** draft replies can cite earlier issues only (3 of 10 had one); spring-ai's reference docs aren't loaded yet.
 - No issue reached the 90% bar for the Claude duplicate check, so every match above is a suggestion, not a verdict.
 
-## Draft message (sai sends it, in GitHub Discussions)
+## Draft message (posted in GitHub Discussions)
 
 > **Title:** Tried a small triage tool on your recent issues, found a duplicate
 >
@@ -36,11 +36,14 @@ Honest note: #7553 and #7566 are feature requests, where "version missing" is no
 > doesn't post anything on GitHub.
 >
 > Out of curiosity I ran it on your 10 latest issues. One thing it caught: #7536 (DeepSeek dropping images) looks like the
-> same bug as #6978 from September, which is still open, and #7536 hasn't had a reply yet. It also got a few things
-> wrong, which I've written down here:
+> same bug as #6978 from September, which is still open, and #7536 hasn't had a reply yet. You can see what it showed for
+> that issue here: https://triagetag.dev/app.html?repo=spring-projects/spring-ai&number=7536
+>
+> It also got a few things wrong, which I've written down here:
 > https://github.com/SaiSankethG/TriageTag/blob/main/docs/outreach/spring-ai.md
 >
 > If it sounds useful, I'm happy to keep running it on new issues for a couple of weeks and share the notes, no setup
-> needed on your side. If not, no worries at all. Thanks for all the work on Spring AI!
+> needed on your side. If not, no worries at all. Either way, I'm open to any questions, ideas or improvements you'd like
+> to see. Thanks for all the work on Spring AI!
 >
 > Sai

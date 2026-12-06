@@ -13,3 +13,9 @@ GitHub. Each file shows what the assistant found, checked by hand, including wha
 compared only with issues opened before it. The Claude duplicate check runs only when the top match is 90% similar or more.
 Reference docs are set up only for spring-boot, so draft replies here can cite earlier issues but not the project's docs.
 AI cost: 50,347 tokens on Claude Haiku 5.5 for all 30 issues, about $0.05.
+
+## Sent
+
+| Date | Project | Where | Link | Reply |
+|---|---|---|---|---|
+| 6 Dec 2026 | spring-projects/spring-ai | Discussions, Show and tell | [#7568](https://github.com/spring-projects/spring-ai/discussions/7568) | waiting |

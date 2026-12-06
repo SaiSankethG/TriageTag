@@ -23,8 +23,10 @@ Flagged on 4 of 10: version (#7403, #7411, #7420), logs (#7421).
 - **Labels:** suggested `bug` for two `[FEATURE]` issues (#7420, #7429). Plausible on 4 (`enhancement` x3, `Agentic`).
 - **No docs:** draft replies can cite earlier issues only (1 of 10 had one); the langchain4j docs aren't loaded yet.
 
-## Draft message (sai sends it, on the langchain4j Discord or GitHub Discussions)
+## Draft message (posted in GitHub Discussions)
 
+> **Title:** Tried a small triage tool on your recent issues
+>
 > Hi all! I've been building a side project called TriageTag (Java, and it actually uses LangChain4j for its Claude
 > calls). It looks at a new GitHub issue and points out older issues that look similar, plus anything the reporter forgot
 > to include. It's free and open source, and it doesn't post anything on GitHub.
@@ -33,6 +35,8 @@ Flagged on 4 of 10: version (#7403, #7411, #7420), logs (#7421).
 > like a follow-up to #5406, which was fixed earlier, and #7411 (Ollama dropping `$defs`) is the same bug that was already
 > fixed for Anthropic in #5613 and #5498. It also made a few mistakes, which I've noted here:
 > https://github.com/SaiSankethG/TriageTag/blob/main/docs/outreach/langchain4j.md
+>
+> It's still early, so I'd really welcome ideas for improvement or any questions.
 >
 > If it sounds useful, I'm happy to keep running it on new issues for a couple of weeks and share the notes. If not, no
 > worries. Thanks for LangChain4j!

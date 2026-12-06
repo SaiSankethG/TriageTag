@@ -29,7 +29,7 @@ Flagged on 6 of 10. Fair for #20212 and #20214 (no version, no logs). Not useful
 - **No docs:** draft replies can cite earlier issues only (5 of 10 had one); the Spring Security reference docs aren't
   loaded yet.
 
-## Draft message (sai sends it, in GitHub Discussions)
+## Draft message (posted in GitHub Discussions)
 
 > **Title:** Tried a small triage tool on your recent issues
 >
@@ -43,6 +43,8 @@ Flagged on 6 of 10. Fair for #20212 and #20214 (no version, no logs). Not useful
 > for triage, and it linked #20232 to #5668, an earlier change to the same check. It also got a couple of labels wrong,
 > which I've noted here:
 > https://github.com/SaiSankethG/TriageTag/blob/main/docs/outreach/spring-security.md
+>
+> It's still early, so I'd really welcome ideas for improvement or any questions.
 >
 > If it sounds useful, I'm happy to keep running it on new issues for a couple of weeks and share the notes, no setup
 > needed on your side. If not, no worries. Thanks for all the work on Spring Security!
