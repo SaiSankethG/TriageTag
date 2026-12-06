@@ -350,6 +350,8 @@ stateDiagram-v2
       <tr><td>MiniLM in-process</td><td>OpenAI / Voyage embeddings API</td><td>Free, no network call, private; good enough (46.2% vs 26.5%)</td></tr>
       <tr><td>Claude for judgment only</td><td>Ask the LLM to search everything</td><td>An LLM can't read 43,810 issues per request; search is free and fast</td></tr>
       <tr><td>Shadow mode default</td><td>Auto-comment</td><td>At a 4% duplicate rate even the strict rule has false alarms</td></tr>
+      <tr><td>Separate <code>webhook_delivery</code> and <code>outbox_event</code></td><td>One table with payload + sent_at</td><td>Different lifetimes: delivery ids are kept to ignore late resends; outbox rows hold full JSON and are deleted 7 days after sending. Both written in one transaction, so they stay consistent</td></tr>
+      <tr><td>Separate <code>posted_comment</code></td><td>Comment columns on <code>triage_report</code></td><td>A report is recomputed (upsert) on refresh; a comment on GitHub is irreversible. Its own row, keyed by issue and written before posting, means a refresh can never cause a second post</td></tr>
       <tr><td>k3s on one VM</td><td>EKS, ECS, a PaaS</td><td>Real Kubernetes for about $2.40 a day; no high availability</td></tr>
     </tbody>
   </table>
