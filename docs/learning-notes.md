@@ -3128,3 +3128,21 @@ the Cloudflare dashboard and can't easily be shown on the page.
 2. *Is it GDPR-friendly?* It stores no personal data: only a page name and a date. The browser remembers a date, not an id.
 3. *How could someone cheat it, and how would you stop that?* Repeated POSTs. Rate limit per IP at the proxy, or count
    unique hashed IPs per day server-side.
+
+## Admin page: repository dropdown (6 Dec 2026)
+
+**What it does.** The admin page's Repository field is now a dropdown filled from `GET /repos`, the same list the reports
+page uses, so you pick a repository instead of typing `owner/name`. If `/repos` fails, the default option
+(`spring-projects/spring-boot`) stays, so the form still works.
+
+**Why this way.** It reuses an endpoint that already exists, so there's no new server code. A typo in a typed name used to
+give a 404 only after you pressed the button. Rejected: a text box with an HTML `<datalist>`. It still allows typos, and
+browsers show it inconsistently.
+
+**Interview questions.**
+1. *Why keep the `owner/name` check on submit if it's a dropdown?* The value can still be changed in dev tools, and the
+   server checks again anyway. Client-side checks are only a convenience; the server is the real check.
+2. *What if a repository has no issues yet?* `/repos` lists only repositories with stored issues. You can't triage an issue
+   that isn't stored (the server answers 404), so hiding them is correct.
+3. *Why build the options with `createElement` and not `innerHTML`?* Repository names come from the server. Setting
+   `textContent` can never run HTML, and a test bans `innerHTML` on these pages.

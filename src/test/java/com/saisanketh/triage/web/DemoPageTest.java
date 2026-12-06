@@ -44,6 +44,7 @@ class DemoPageTest {
         // The admin token is sent only as a header, kept only in sessionStorage, never put in the URL or localStorage.
         assertThat(admin).contains("'X-Admin-Token': adminToken()", "sessionStorage.setItem('triage-admin-token'", "noindex");
         assertThat(admin).contains("fetch('/stats/visits')");   // private visitor counts
+        assertThat(admin).contains("<select id=\"repo\"", "fetch('/repos')");   // repository picked from the same list as the reports page
         assertThat(admin).doesNotContain("localStorage").doesNotContain("innerHTML").doesNotContain("<script src=\"http");
         assertThat(admin).doesNotContainPattern("URLSearchParams\\([^)]*[Tt]oken");
     }

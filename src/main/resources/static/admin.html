@@ -16,6 +16,10 @@
   .muted { color: var(--muted); }
   form { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; margin-top: 20px; }
   label { display: grid; gap: 4px; color: var(--muted); font-size: 14px; }
+  select { font: inherit; color: var(--ink); height: 42px; padding: 0 36px 0 11px; cursor: pointer; border: 1px solid var(--line); border-radius: 6px;
+    appearance: none; -webkit-appearance: none;
+    background: linear-gradient(45deg, transparent 50%, var(--muted) 50%) right 18px center / 6px 6px no-repeat,
+                linear-gradient(135deg, var(--muted) 50%, transparent 50%) right 12px center / 6px 6px no-repeat, var(--paper); }
   input { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 9px 11px; }
   button { font: inherit; border: 0; background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; justify-self: start; }
   #result { margin-top: 16px; }
@@ -38,7 +42,8 @@
   <p class="muted">Creates or refreshes a report. This spends AI tokens, so the server asks for the admin token. The token stays in this
     tab only and is sent as a header, never in the address.</p>
   <form id="form">
-    <label>Repository <input id="repo" value="spring-projects/spring-boot" autocomplete="off" required></label>
+    <!-- The same list as the reports page: every repository the server has issues for (GET /repos). -->
+    <label>Repository <select id="repo" required><option value="spring-projects/spring-boot">spring-projects/spring-boot</option></select></label>
     <!-- Text, not type=number: no up/down arrows; digits are checked before sending. -->
     <label>Issue number <input id="number" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" required></label>
     <label>Admin token <input id="admin-token" type="password" autocomplete="off" required></label>
@@ -68,6 +73,21 @@
     if (href) { const a = document.createElement('a'); a.href = href; a.textContent = ' Open the report'; p.append(a); }
     $('result').replaceChildren(p);
   }
+
+  // Repository list, as on the reports page. If GET /repos fails, the default option stays.
+  (async function loadRepos() {
+    try {
+      const response = await fetch('/repos');
+      const repos = response.ok ? await response.json() : [];
+      if (!Array.isArray(repos) || repos.length === 0) return;
+      $('repo').replaceChildren(...repos.map(r => {
+        const option = document.createElement('option');
+        option.value = r.repo;
+        option.textContent = `${r.repo} (${r.issues.toLocaleString('en-US')} issues)`;
+        return option;
+      }));
+    } catch { /* keep the default option */ }
+  })();
 
   // One visit = one browser opening one public page on one UTC day.
   (async function showVisits() {
