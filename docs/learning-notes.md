@@ -3105,7 +3105,8 @@ this site since 6 Dec 2026", from `GET /visits`); the per-day detail is private,
   `localStorage`, so reloading doesn't count again.
 
 **Public total, private detail.** sai's call (6 Dec 2026): show the total publicly (it can draw people in), keep the per-day
-numbers to the admin page.
+numbers to the admin page. The tile appears only once there are **100 real visits** (`VISITS_SHOWN_FROM` in index.html):
+no small number on the front page, and never a made-up one. Until then the home page shows the 4 measured tiles.
 
 **Why an upsert.** Two visits at the same moment would both read "5" and both write "6" if the code did read-then-write.
 `ON CONFLICT … DO UPDATE` lets Postgres add 1 atomically, so no count is lost.

@@ -74,7 +74,7 @@
     try {
       const v = await (await fetch('/stats/visits')).json();
       $('visits-total').textContent = v.since
-        ? `${v.total.toLocaleString('en-US')} visits since ${v.since} (one per browser, page and day). Last 30 days:`
+        ? `${v.total.toLocaleString('en-US')} ${v.total === 1 ? 'visit' : 'visits'} since ${v.since} (one per browser, page and day). Last 30 days:`
         : 'No visits counted yet.';
       $('visits-days').replaceChildren(...v.lastDays.map(d => {
         const tr = document.createElement('tr'), day = document.createElement('td'), n = document.createElement('td');

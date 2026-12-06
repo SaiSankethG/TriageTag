@@ -199,10 +199,13 @@
   .closing { text-align: left; display: grid; gap: 18px; justify-items: start; }
   /* The numbers: four equal tiles (different units, so no bar heights that would suggest a comparison). They rest in place;
      JS adds .pending until they scroll into view, then they rise one after another and count up. */
-  .numbers { width: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin-bottom: 28px; }
-  @media (max-width: 1100px) { .numbers { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (max-width: 900px) { .numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); } .numbers > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
+  /* Four tiles; five once the visits tile is shown (it stays hidden until there are 100 real visits). */
+  .numbers { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 28px; }
+  .numbers.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  @media (max-width: 1100px) { .numbers.five { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 900px) { .numbers, .numbers.five { grid-template-columns: repeat(2, minmax(0, 1fr)); } .numbers.five > :last-child { grid-column: 1 / -1; } }
   .stat-tile { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 22px 20px 20px; display: grid; gap: 8px; align-content: start; }
+  .stat-tile[hidden] { display: none; }
   .stat { font-family: var(--display); font-size: 40px; line-height: 1.05; font-weight: 700; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
   .stat-tile span { color: var(--muted); font-size: 16px; line-height: 1.5; }
   .numbers.pending .stat-tile { opacity: 0; transform: translateY(28px); }
@@ -210,7 +213,7 @@
     .stat-tile { transition: opacity .6s ease, transform .7s cubic-bezier(.2, .8, .2, 1); transition-delay: calc(var(--i) * 120ms); }
   }
   @media (max-width: 480px) { .stat { font-size: 32px; } }
-  @media (min-width: 1101px) { .stat { font-size: 34px; white-space: nowrap; } }   /* five across: keep "≤ $0.001" on one line */
+  @media (min-width: 1101px) { .numbers.five .stat { font-size: 34px; white-space: nowrap; } }   /* five across: keep "≤ $0.001" on one line */
   footer { border-top: 1px solid var(--line); padding-block: 26px; color: var(--faint); font-size: 14px; }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -604,17 +607,21 @@
     seen.observe(box);
   }
 
-  // The fifth tile: "1,234 visits to this site since 6 Dec 2026". Stays hidden if the count can't be loaded.
+  // The fifth tile: "1,234 visits to this site since 6 Dec 2026". Shown only once the real count reaches VISITS_SHOWN_FROM
+  // (sai, 6 Dec 2026: no small numbers on the public page); until then, and if it can't load, it stays hidden.
+  // The exact count is always on the private admin page.
+  const VISITS_SHOWN_FROM = 100;
   async function showVisits() {
     try {
       const v = await (await fetch('/visits')).json();
-      if (!v || typeof v.total !== 'number' || !v.since) return;
+      if (!v || typeof v.total !== 'number' || !v.since || v.total < VISITS_SHOWN_FROM) return;
       const since = new Date(v.since + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
       const total = document.getElementById('visits-total');
       total.dataset.to = String(v.total);
       total.textContent = v.total.toLocaleString('en-US');
       document.getElementById('visits-since').textContent = (v.total === 1 ? 'visit' : 'visits') + ' to this site since ' + since;
       document.getElementById('visits').hidden = false;
+      document.getElementById('numbers').classList.add('five');
     } catch { /* no count shown */ }
   }
 

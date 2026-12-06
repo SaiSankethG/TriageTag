@@ -65,7 +65,9 @@ class DemoPageTest {
         assertThat(landing).contains("href=\"/app.html\">Check issues</a>", "fetch('/repos')", "fetch(`/reports/${repo}?limit=50`)",
                 "Who it's for", "Individual developers", "Engineering teams", "How to use it");
         assertThat(landing).contains("prefers-reduced-motion");
-        assertThat(landing).contains("id=\"visits\" hidden", "fetch('/visits')")   // the total as a fifth tile, hidden until it loads
+        assertThat(landing).contains("id=\"visits\" hidden", "fetch('/visits')",      // the total as a fifth tile, hidden until it loads
+                "const VISITS_SHOWN_FROM = 100;", "v.total < VISITS_SHOWN_FROM) return;",
+                "grid-template-columns: repeat(4, minmax(0, 1fr))", "classList.add('five')", ".stat-tile[hidden] { display: none; }")  // and until there are 100 real visits
                 .doesNotContain("/stats/visits");                                         // the per-day detail is admin-only
         // "How it helps": one tag colour per box (duplicates red, missing details blue, draft amber, already fixed green); bands alternate.
         assertThat(landing).containsSubsequence("benefit red", "benefit blue", "benefit amber", "benefit green")
