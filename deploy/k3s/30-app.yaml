@@ -117,6 +117,7 @@ spec:
           - { path: /reports, pathType: Prefix, backend: { service: { name: triage-app, port: { number: 80 } } } }
           - { path: /repos, pathType: Prefix, backend: { service: { name: triage-app, port: { number: 80 } } } }
           - { path: /settings, pathType: Exact, backend: { service: { name: triage-app, port: { number: 80 } } } }
+          - { path: /visits, pathType: Exact, backend: { service: { name: triage-app, port: { number: 80 } } } }
           - { path: /actuator/health, pathType: Exact, backend: { service: { name: triage-app, port: { number: 80 } } } }
 ---
 # http:// -> https:// for people who type the address without https. Port 80 still answers Let's Encrypt's challenge (Traefik
@@ -154,4 +155,5 @@ spec:
           - { path: /reports, pathType: Prefix, backend: { service: { name: triage-app, port: { number: 80 } } } }
           - { path: /repos, pathType: Prefix, backend: { service: { name: triage-app, port: { number: 80 } } } }
           - { path: /settings, pathType: Exact, backend: { service: { name: triage-app, port: { number: 80 } } } }
+          - { path: /visits, pathType: Exact, backend: { service: { name: triage-app, port: { number: 80 } } } }
           - { path: /actuator/health, pathType: Exact, backend: { service: { name: triage-app, port: { number: 80 } } } }

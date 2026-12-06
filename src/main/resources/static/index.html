@@ -209,6 +209,8 @@
     .stat-tile { transition: opacity .6s ease, transform .7s cubic-bezier(.2, .8, .2, 1); transition-delay: calc(var(--i) * 120ms); }
   }
   @media (max-width: 480px) { .stat { font-size: 32px; } }
+  .visits { margin: -12px 0 12px; color: var(--muted); font-size: 16px; }
+  .visits b { color: var(--ink); font-variant-numeric: tabular-nums; }
   footer { border-top: 1px solid var(--line); padding-block: 26px; color: var(--faint); font-size: 14px; }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -401,6 +403,8 @@
         <div class="stat-tile" role="listitem" style="--i:2"><b class="stat">≤ $0.001</b><span>AI cost per report, on Claude Haiku 5.5</span></div>
         <div class="stat-tile" role="listitem" style="--i:3"><b class="stat" data-to="13" data-suffix=" ms">13 ms</b><span>to answer GitHub's webhook (95th percentile, 500 test webhooks)</span></div>
       </div>
+      <!-- Visitor count from GET /visits (theme.js counts one visit per browser, page and day). Hidden until it loads. -->
+      <p class="visits" id="visits" hidden></p>
       <h2>See today's issues</h2>
       <p class="lede">Open the reports to see what the assistant found for the newest issues.</p>
       <a class="btn" href="/app.html">Check issues</a>
@@ -600,10 +604,25 @@
     seen.observe(box);
   }
 
+  // "1,234 visits since 6 Dec 2026" under the numbers. Stays hidden if the count can't be read.
+  async function showVisits() {
+    try {
+      const v = await (await fetch('/visits')).json();
+      if (!v || typeof v.total !== 'number' || !v.since) return;
+      const since = new Date(v.since + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+      const line = document.getElementById('visits');
+      const count = document.createElement('b');
+      count.textContent = v.total.toLocaleString('en-US');
+      line.replaceChildren(count, ' ' + (v.total === 1 ? 'visit' : 'visits') + ' since ' + since);
+      line.hidden = false;
+    } catch { /* no count shown */ }
+  }
+
   (async function start() {
     setupSteps();
     setupProof();
     setupNumbers();
+    showVisits();
     let settings = null, repos = [];
     try { settings = await (await fetch('/settings')).json(); } catch { settings = null; }
     try { const response = await fetch('/repos'); repos = response.ok ? await response.json() : []; } catch { repos = []; }

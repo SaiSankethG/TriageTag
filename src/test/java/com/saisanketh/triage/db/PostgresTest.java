@@ -37,6 +37,7 @@ import com.saisanketh.triage.triage.KeywordDuplicateSearch;
 import com.saisanketh.triage.triage.LabelSuggester;
 import com.saisanketh.triage.triage.SimilarIssueService;
 import com.saisanketh.triage.triage.VectorDuplicateSearch;
+import com.saisanketh.triage.visits.VisitRepository;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.context.annotation.Import;
@@ -71,7 +72,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
         DuplicateCheckEval.class, IssueFixRepository.class, FixedHintService.class,
         DocChunkRepository.class, DocIngestService.class, DraftReplyService.class, MissingDetailsChecker.class,
         TriageReportRepository.class, TriageService.class, RepoParts.class, TokenBudget.class,
-        OutboxRepository.class, RepoJobRepository.class, RepoJobService.class, CommentRepository.class, CommentService.class, TriageMetrics.class})
+        OutboxRepository.class, RepoJobRepository.class, RepoJobService.class, CommentRepository.class, CommentService.class, TriageMetrics.class,
+        VisitRepository.class})
 public abstract class PostgresTest {
 
     @MockitoBean

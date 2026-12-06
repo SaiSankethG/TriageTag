@@ -38,6 +38,8 @@ public class AdminTokenFilter extends OncePerRequestFilter {
     static final String HEADER = "X-Admin-Token";
     static final Set<String> READ_METHODS = Set.of(HttpMethod.GET.name(), HttpMethod.HEAD.name(), HttpMethod.OPTIONS.name());
     static final String WEBHOOK_PATH = "/webhooks/github";
+    /** The public pages' visitor counter: changes only a counter, spends nothing, so it needs no token. */
+    static final String VISITS_PATH = "/visits";
 
     private final byte[] adminToken;
 
@@ -52,7 +54,8 @@ public class AdminTokenFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         return READ_METHODS.contains(request.getMethod())
-                || (HttpMethod.POST.matches(request.getMethod()) && WEBHOOK_PATH.equals(request.getRequestURI()));
+                || (HttpMethod.POST.matches(request.getMethod())
+                    && (WEBHOOK_PATH.equals(request.getRequestURI()) || VISITS_PATH.equals(request.getRequestURI())));
     }
 
     @Override

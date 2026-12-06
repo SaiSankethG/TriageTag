@@ -64,6 +64,7 @@ class DemoPageTest {
         assertThat(landing).contains("href=\"/app.html\">Check issues</a>", "fetch('/repos')", "fetch(`/reports/${repo}?limit=50`)",
                 "Who it's for", "Individual developers", "Engineering teams", "How to use it");
         assertThat(landing).contains("prefers-reduced-motion");
+        assertThat(landing).contains("id=\"visits\" hidden", "fetch('/visits')");   // visitor count, hidden until it loads
         // "How it helps": one tag colour per box (duplicates red, missing details blue, draft amber, already fixed green); bands alternate.
         assertThat(landing).containsSubsequence("benefit red", "benefit blue", "benefit amber", "benefit green")
                 .contains("<section class=\"block band wash-");
@@ -91,7 +92,8 @@ class DemoPageTest {
             if (!page.equals("admin.html")) assertThat(html).as(page).contains("class=\"theme-toggle\"");
         }
         String themeJs = new ClassPathResource("static/theme.js").getContentAsString(StandardCharsets.UTF_8);
-        assertThat(themeJs).contains("data-theme", "localStorage").doesNotContainIgnoringCase("token");   // only the light/dark choice is stored
+        assertThat(themeJs).contains("data-theme", "localStorage", "fetch('/visits?page=' + page, { method: 'POST'")
+                .doesNotContainIgnoringCase("token");   // stores only the light/dark choice and the day of the last counted visit
         String theme = new ClassPathResource("static/theme.css").getContentAsString(StandardCharsets.UTF_8);
         assertThat(theme).contains("@media (prefers-reduced-motion: reduce)", "animation: none !important",
                 ":root[data-theme=\"dark\"]", ":root:not([data-theme=\"light\"])", ".bar .bar-inner { max-width: 1200px; margin: 0 auto;", "@keyframes swing", "@keyframes fill", "prefers-color-scheme: dark", ".hero-glow::before", "body::after", "feTurbulence", "@keyframes drift", "--body: \"Geist\"", ".num { font-family: var(--body)", "--mono: \"Geist Mono\"");

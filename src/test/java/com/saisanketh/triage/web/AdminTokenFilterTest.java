@@ -27,6 +27,11 @@ class AdminTokenFilterTest {
             return "webhook";
         }
 
+        @PostMapping("/visits")
+        String visit() {
+            return "counted";
+        }
+
         @GetMapping("/reports/o/r/1")
         String read() {
             return "report";
@@ -61,5 +66,12 @@ class AdminTokenFilterTest {
         mvc("s3cret").perform(post("/webhooks/github")).andExpect(status().isOk()).andExpect(content().string("webhook"));
         mvc("s3cret").perform(get("/reports/o/r/1")).andExpect(status().isOk());
         mvc(null).perform(get("/reports/o/r/1")).andExpect(status().isOk());
+    }
+
+    @Test
+    void theVisitCounterNeedsNoTokenButOtherPostsStillDo() throws Exception {
+        mvc("s3cret").perform(post("/visits")).andExpect(status().isOk()).andExpect(content().string("counted"));
+        mvc(null).perform(post("/visits")).andExpect(status().isOk());
+        mvc("s3cret").perform(post("/visits/extra")).andExpect(status().isUnauthorized());   // exact path only
     }
 }

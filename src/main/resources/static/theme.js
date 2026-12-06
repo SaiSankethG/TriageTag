@@ -29,3 +29,19 @@
     });
   });
 })();
+
+// Visitor count: one POST /visits per browser, page and day. The day of the last counted visit is remembered in
+// localStorage, so reloads don't count again. Nothing about the visitor is sent: only the page's name.
+(function () {
+  var PAGES = { '/': 'home', '/index.html': 'home', '/app.html': 'reports', '/guide.html': 'guide' };
+  var page = PAGES[location.pathname];
+  if (!page || !window.fetch) return;
+  var day = new Date().toISOString().slice(0, 10);
+  var key = 'triagetag-visit-' + page;
+  var last = null;
+  try { last = localStorage.getItem(key); } catch (e) { /* storage blocked: count anyway */ }
+  if (last === day) return;
+  fetch('/visits?page=' + page, { method: 'POST', keepalive: true }).then(function (r) {
+    if (r.ok) { try { localStorage.setItem(key, day); } catch (e) { /* not remembered */ } }
+  }).catch(function () { /* the count is optional */ });
+})();

@@ -3089,3 +3089,36 @@ registry to pull from, so the import replaces the local image and `rollout resta
    host, and Traefik asked Let's Encrypt for a certificate on the first HTTPS request.
 3. *Why did the first real webhook fail after the move?* The GitHub App's webhook secret didn't match the server's, so the
    signature check rejected it (401), as designed. Copying the server's secret into the App and redelivering fixed it.
+
+## Visitor count on the home page (6 Dec 2026)
+
+**What.** The home page shows "N visits since 6 Dec 2026" under the numbers. Three parts:
+- **Table `site_visit` (Flyway V13):** one row per UTC day and page (`home`, `reports`, `guide`) with a `visits` counter.
+  Nothing about the visitor is stored: no IP, no cookie, no user agent.
+- **`VisitController`:** `POST /visits?page=home` adds one (204; an unknown page is 400). `GET /visits` returns
+  `{"total": 42, "since": "2026-12-06"}`. `VisitRepository` does the add with one SQL statement:
+  `INSERT … ON CONFLICT (day, page) DO UPDATE SET visits = site_visit.visits + 1` (an "upsert").
+- **`theme.js`** (already on every page) sends the POST once per browser, page and day. It remembers the day in
+  `localStorage`, so reloading doesn't count again. The home page reads `GET /visits` and shows the line; if that fails,
+  the line stays hidden.
+
+**Why an upsert.** Two visits at the same moment would both read "5" and both write "6" if the code did read-then-write.
+`ON CONFLICT … DO UPDATE` lets Postgres add 1 atomically, so no count is lost.
+
+**Why counted in the browser, not on every page request.** Search-engine bots and link previews fetch pages without running
+scripts, so they aren't counted; and the "once per day" rule needs the browser's memory.
+
+**What it isn't.** It counts browser-days, not unique people (another browser or a cleared localStorage counts again), and
+`POST /visits` needs no token, so anyone could inflate it with curl. Fine for a portfolio counter, not for billing. A real
+fix would be server-side de-duplication or Traefik rate limiting. The admin filter lets exactly `POST /visits` through
+(like the webhook), and the Ingress routes `/visits` as an exact path.
+
+**Rejected alternative.** Cloudflare Web Analytics: better data (referrers, countries) and no code, but the number lives in
+the Cloudflare dashboard and can't easily be shown on the page.
+
+### Likely interview questions
+1. *How do you avoid lost updates on a counter?* An atomic `UPDATE … SET n = n + 1` (here via `INSERT … ON CONFLICT DO
+   UPDATE`), never read-modify-write in Java.
+2. *Is it GDPR-friendly?* It stores no personal data: only a page name and a date. The browser remembers a date, not an id.
+3. *How could someone cheat it, and how would you stop that?* Repeated POSTs. Rate limit per IP at the proxy, or count
+   unique hashed IPs per day server-side.
