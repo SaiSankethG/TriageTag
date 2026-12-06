@@ -30,6 +30,8 @@ class VisitRepositoryDbTest extends PostgresTest {
 
         assertThat(visits.total()).isEqualTo(4);
         assertThat(visits.firstDay()).contains(D1);
+        assertThat(visits.perDay(D1)).containsExactly(new VisitRepository.Day(D1.plusDays(1), 1), new VisitRepository.Day(D1, 3));
+        assertThat(visits.perDay(D1.plusDays(1))).hasSize(1);
     }
 
     @Test

@@ -20,6 +20,11 @@
   button { font: inherit; border: 0; background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; justify-self: start; }
   #result { margin-top: 16px; }
   .error { color: var(--red); }
+  section.visits { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 18px; margin-top: 28px; }
+  section.visits h2 { font-size: 18px; margin: 0 0 6px; }
+  section.visits table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  section.visits td { padding: 4px 0; border-bottom: 1px solid var(--line); }
+  section.visits td + td { text-align: right; }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -40,6 +45,12 @@
     <button type="submit">Triage it</button>
   </form>
   <div id="result" aria-live="polite"></div>
+  <!-- Private visitor counts: GET /stats/visits isn't routed publicly, so this works only here (local run or SSH tunnel). -->
+  <section class="visits" aria-labelledby="visits-heading">
+    <h2 id="visits-heading">Visitors</h2>
+    <p class="muted" id="visits-total">Loading…</p>
+    <table><tbody id="visits-days"></tbody></table>
+  </section>
   <p><a href="/app.html">Back to the reports</a></p>
 </main>
 <script>
@@ -57,6 +68,24 @@
     if (href) { const a = document.createElement('a'); a.href = href; a.textContent = ' Open the report'; p.append(a); }
     $('result').replaceChildren(p);
   }
+
+  // One visit = one browser opening one public page on one UTC day.
+  (async function showVisits() {
+    try {
+      const v = await (await fetch('/stats/visits')).json();
+      $('visits-total').textContent = v.since
+        ? `${v.total.toLocaleString('en-US')} visits since ${v.since} (one per browser, page and day). Last 30 days:`
+        : 'No visits counted yet.';
+      $('visits-days').replaceChildren(...v.lastDays.map(d => {
+        const tr = document.createElement('tr'), day = document.createElement('td'), n = document.createElement('td');
+        day.textContent = d.day; n.textContent = d.visits.toLocaleString('en-US');
+        tr.append(day, n);
+        return tr;
+      }));
+    } catch {
+      $('visits-total').textContent = 'Visitor counts could not be loaded.';
+    }
+  })();
 
   $('form').addEventListener('submit', async (e) => {
     e.preventDefault();

@@ -6,6 +6,7 @@ import org.springframework.stereotype.Repository;
 
 import java.sql.Date;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 /** The site_visit table (Flyway V13), plain SQL: one counter per UTC day and page. */
@@ -27,6 +28,16 @@ public class VisitRepository {
     public long total() {
         Long sum = jdbc.queryForObject("SELECT COALESCE(SUM(visits), 0) FROM site_visit", Long.class);
         return sum == null ? 0 : sum;
+    }
+
+    /** One day's visits on all pages. */
+    public record Day(LocalDate day, long visits) {
+    }
+
+    /** Visits per day from {@code from} on, newest first; days without visits are left out. */
+    public List<Day> perDay(LocalDate from) {
+        return jdbc.query("SELECT day, SUM(visits) AS visits FROM site_visit WHERE day >= ? GROUP BY day ORDER BY day DESC",
+                (rs, row) -> new Day(rs.getDate("day").toLocalDate(), rs.getLong("visits")), Date.valueOf(from));
     }
 
     /** The first day anything was counted, if any. */

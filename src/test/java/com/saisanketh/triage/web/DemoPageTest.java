@@ -43,6 +43,7 @@ class DemoPageTest {
 
         // The admin token is sent only as a header, kept only in sessionStorage, never put in the URL or localStorage.
         assertThat(admin).contains("'X-Admin-Token': adminToken()", "sessionStorage.setItem('triage-admin-token'", "noindex");
+        assertThat(admin).contains("fetch('/stats/visits')");   // private visitor counts
         assertThat(admin).doesNotContain("localStorage").doesNotContain("innerHTML").doesNotContain("<script src=\"http");
         assertThat(admin).doesNotContainPattern("URLSearchParams\\([^)]*[Tt]oken");
     }
@@ -64,7 +65,7 @@ class DemoPageTest {
         assertThat(landing).contains("href=\"/app.html\">Check issues</a>", "fetch('/repos')", "fetch(`/reports/${repo}?limit=50`)",
                 "Who it's for", "Individual developers", "Engineering teams", "How to use it");
         assertThat(landing).contains("prefers-reduced-motion");
-        assertThat(landing).contains("id=\"visits\" hidden", "fetch('/visits')");   // visitor count, hidden until it loads
+        assertThat(landing).doesNotContain("/stats/visits");   // visitor counts are private: shown only on the admin page
         // "How it helps": one tag colour per box (duplicates red, missing details blue, draft amber, already fixed green); bands alternate.
         assertThat(landing).containsSubsequence("benefit red", "benefit blue", "benefit amber", "benefit green")
                 .contains("<section class=\"block band wash-");

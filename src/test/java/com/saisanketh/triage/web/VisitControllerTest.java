@@ -9,6 +9,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -43,12 +44,16 @@ class VisitControllerTest {
     }
 
     @Test
-    void theTotalSaysSinceWhen() throws Exception {
+    void thePrivateStatsGiveTheTotalSinceWhenAndTheLast30Days() throws Exception {
         when(visits.total()).thenReturn(42L);
         when(visits.firstDay()).thenReturn(Optional.of(LocalDate.of(2026, 12, 6)));
-        mvc.perform(get("/visits"))
+        when(visits.perDay(LocalDate.of(2026, 11, 7))).thenReturn(List.of(new VisitRepository.Day(LocalDate.of(2026, 12, 6), 42)));
+        mvc.perform(get("/stats/visits"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.total").value(42))
-                .andExpect(jsonPath("$.since").value("2026-12-06"));
+                .andExpect(jsonPath("$.since").value("2026-12-06"))
+                .andExpect(jsonPath("$.lastDays[0].day").value("2026-12-06"))
+                .andExpect(jsonPath("$.lastDays[0].visits").value(42));
+        mvc.perform(get("/visits")).andExpect(status().isMethodNotAllowed());   // no public read
     }
 }
