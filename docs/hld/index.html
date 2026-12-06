@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TriageTag design guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm engineering handbook for one person relearning their own system before interviews.
+   IDEA: an atlas plate: the system drawn as a map first, then each route explained in plain words.
+   PICTURE: the architecture flow diagram, large, in the first screen.
+   COLOUR and TYPE: deep sea ground, sky and white text, one signal pink for "you act here"; Hanken Grotesk.
+   LAYOUT: full-width strips on one axis, 1100px content, section links at the top. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f8fc,#0a2540);--band:light-dark(#ffffff,#0e2d4d);--ink:light-dark(#0a2540,#f2f7fc);
+  --muted:light-dark(#3d5670,#b8cde0);--line:light-dark(#d4e1ee,#1f4466);--sky:light-dark(#0b6fb0,#8fd3ff);
+  --pink:light-dark(#c2185b,#ff5c8a);--code:light-dark(#eaf2fa,#08203a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.band:nth-of-type(even){background:var(--band)}
+.in{max-width:1100px;margin:0 auto}
+h1{font-weight:300;font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 12px;text-wrap:balance}
+h2{font-size:30px;line-height:1.15;margin:0 0 14px;text-wrap:balance}
+h3{font-size:19px;margin:22px 0 6px}
+p,li{max-width:72ch}
+.lede{font-size:19px;color:var(--muted);margin:0 0 18px}
+a{color:var(--sky)}
+nav.scroll{display:flex;gap:18px;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);white-space:nowrap;background:var(--band)}
+nav.scroll a{text-decoration:none;font-weight:600;font-size:15px}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+pre,.scroll{overflow-x:auto}
+pre.mermaid{background:var(--band);border:1px solid var(--line);border-radius:10px;padding:16px;text-align:center}
+.band:nth-of-type(even) pre.mermaid{background:var(--bg)}
+pre.cmd{background:var(--code);border-radius:8px;padding:12px 14px;font-size:14px}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.92em;overflow-wrap:anywhere}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:10px 0}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--muted);font-weight:600}
+.you{border-left:4px solid var(--pink);padding:10px 14px;background:var(--code);border-radius:0 8px 8px 0;margin:14px 0;max-width:80ch}
+.you b{color:var(--pink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px 28px}
+.k{font-size:30px;font-weight:300;line-height:1.1;display:block}
+.small{font-size:14px;color:var(--muted)}
+ol li,ul li{margin:4px 0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav class="scroll" aria-label="Sections">
+  <a href="#what">What it is</a><a href="#pitch">Interview pitch</a><a href="#reqs">Requirements</a><a href="#map">Architecture</a><a href="#journey">One issue's journey</a><a href="#states">State diagrams</a>
+  <a href="#github">GitHub access</a><a href="#use">How people use it</a><a href="#admin">Admin access</a><a href="#claude">Claude</a>
+  <a href="#data">Data model</a><a href="#api">APIs</a><a href="#fail">Failures</a><a href="#security">Security</a><a href="#obs">Monitoring</a><a href="#scale">Scaling</a><a href="#tradeoffs">Trade-offs</a><a href="#stack">Tech stack</a><a href="#know">What to know</a>
+</nav>
+
+<section class="band" id="what"><div class="in">
+  <h1>TriageTag: how it works, end to end</h1>
+  <p class="lede">A GitHub App for open-source maintainers. When someone opens an issue, TriageTag finds earlier issues about the same problem,
+    checks what the reporter left out, and drafts a first reply from the project's docs. The maintainer gets a report on
+    <a href="https://triagetag.dev">triagetag.dev</a>; nothing is posted on GitHub unless they switch comments on.</p>
+  <p>Every report ends in one of four words:</p>
+  <table class="stack">
+    <thead><tr><th>Word</th><th>Rule</th><th>What the maintainer does</th></tr></thead>
+    <tbody>
+      <tr><td>Likely duplicate</td><td>Top match 90% similar or more, and Claude agrees it is the same problem</td><td>Open the match, mark as duplicate</td></tr>
+      <tr><td>Possible duplicate</td><td>75% or more (or 90%+ but Claude isn't sure)</td><td>Look before answering</td></tr>
+      <tr><td>Needs info</td><td>Not a duplicate, but version, steps, expected vs actual or logs are missing</td><td>Ask for what's missing</td></tr>
+      <tr><td>Looks new</td><td>Nothing close, nothing important missing</td><td>Triage as new</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="band" id="pitch"><div class="in">
+  <h2>How to explain it in an interview</h2>
+  <h3>The 2-minute version (say this first)</h3>
+  <div class="you"><p>"Maintainers of big open-source projects lose hours on triage: is this a duplicate, what's missing, is it already fixed. I built TriageTag, a GitHub App in Java 21 and Spring Boot.</p>
+  <p>When an issue is opened, GitHub sends a signed webhook. The receiver verifies the HMAC, saves the event plus an outbox row in one Postgres transaction, and answers in about 7 ms. A relay publishes the outbox to Kafka, keyed by issue, so the slow work is decoupled from GitHub's 10-second deadline.</p>
+  <p>A worker embeds the issue with a small model that runs inside the JVM, and pgvector's HNSW index finds the nearest earlier issues of the same repo. Claude Haiku is used only for judgment: is the top match the same problem, what details are missing, and a draft reply grounded in the project's docs. A daily token budget caps cost, and if Claude fails, only that part of the report says unknown.</p>
+  <p>I measured it: replaying 833 real Spring Boot duplicates in time order, the original is in the top 3 for 46%, against 26.5% for keyword search. The same data showed public auto-comments would mostly be wrong, so by default it only suggests. It runs on k3s on AWS for about $2.40 a day."</p></div>
+  <h3>If they say "draw it on the whiteboard" (5 steps, in this order)</h3>
+  <ol>
+    <li><b>Box GitHub on the left, the maintainer's browser below it.</b> Arrow "webhook (HMAC)" into a box "Spring Boot receiver".</li>
+    <li><b>Receiver → Postgres</b> (cylinder) labelled "1 transaction: delivery id + outbox". Say: "this is where I make sure nothing is lost".</li>
+    <li><b>Postgres → Kafka → Worker.</b> Say: "outbox relay every 500 ms, key = repo#number, 3 partitions, 3 consumers".</li>
+    <li><b>Worker → three things:</b> MiniLM (inside the worker), pgvector search (back into Postgres), Claude (outside, dashed, "only judgment calls, budget-capped").</li>
+    <li><b>Worker → triage_report → reports page.</b> Then point at the dashed line back to GitHub: "comment mode exists, off by default, because of the false-alarm numbers".</li>
+  </ol>
+  <p>Then stop and let them pick a box to dig into. The sections below are the answers for each box.</p>
+</div></section>
+
+<section class="band" id="reqs"><div class="in">
+  <h2>Requirements and numbers</h2>
+  <div class="grid">
+    <div>
+      <h3>Functional</h3>
+      <ul>
+        <li>Receive GitHub issue events for repos where the App is installed.</li>
+        <li>For each new issue: top 3 earlier similar issues with scores, suggested labels, missing details, "already fixed?" hint, draft reply.</li>
+        <li>Load a repo's past issues and docs when the App is installed.</li>
+        <li>Show reports on a web page; never post on GitHub unless an operator turns comment mode on.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Non-functional</h3>
+      <ul>
+        <li><b>Answer GitHub within 10 s</b> (GitHub's limit), target milliseconds.</li>
+        <li><b>Never lose an event,</b> even if Kafka is down; never build two reports for one issue.</li>
+        <li><b>Bounded cost:</b> at most 200,000 Claude tokens a day.</li>
+        <li><b>Degrade, don't fail:</b> if Claude is down, the rest of the report still works.</li>
+        <li><b>Few false public claims:</b> a wrong "duplicate" comment on a stranger's issue is worse than none.</li>
+      </ul>
+    </div>
+  </div>
+  <h3>Back-of-envelope numbers</h3>
+  <table class="stack">
+    <thead><tr><th>What</th><th>Number</th><th>So what</th></tr></thead>
+    <tbody>
+      <tr><td>Traffic</td><td>Spring Boot: about 16 new issues a day</td><td>Tiny steady load; the design is for bursts and correctness, not throughput</td></tr>
+      <tr><td>Burst</td><td>500 webhooks in 0.4 s (load test)</td><td>Receiver p95 13 ms; Kafka absorbs the queue</td></tr>
+      <tr><td>Vectors</td><td>43,810 issues × 384 floats × 4 bytes ≈ 67 MB</td><td>Fits in memory; one HNSW index is enough</td></tr>
+      <tr><td>One report</td><td>about 0.23 s without Claude, plus 2–5 s of Claude calls</td><td>Ready a few seconds after the issue is opened</td></tr>
+      <tr><td>Claude cost</td><td>1,000–5,800 tokens a report, about $0.0002–0.001</td><td>Budget of 200,000 tokens ≈ $0.10 a day at most</td></tr>
+      <tr><td>Memory</td><td>App peak 631 MB of a 2.5 GB limit under load</td><td>One 8 GB VM holds app, Postgres and Kafka</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="band" id="map"><div class="in">
+  <h2>Architecture: the whole system on one map</h2>
+  <p>Everything runs on one AWS VM (Sydney, m7i-flex.large) inside k3s, a small Kubernetes. Traefik is the front door and holds the Let's Encrypt certificate.</p>
+<pre class="mermaid">
+flowchart LR
+  GH["GitHub<br/>(repo with the App installed)"] -- "issues webhook<br/>HMAC-signed" --> TR["Traefik<br/>HTTPS, public paths only"]
+  U["Maintainer's browser"] -- "triagetag.dev" --> TR
+  TR --> API["Spring Boot app<br/>webhook receiver + REST + pages"]
+  API -- "1 transaction:<br/>delivery id + outbox row" --> PG[("PostgreSQL 16<br/>+ pgvector")]
+  PG -- "outbox relay<br/>every 500 ms" --> K[["Kafka topic<br/>issue-events, 3 partitions"]]
+  K --> W["Triage worker<br/>3 Kafka consumers"]
+  W -- "embed issue<br/>MiniLM, in-process" --> PG
+  W -- "nearest earlier issues,<br/>labels, doc sections" --> PG
+  W -- "2 narrow questions<br/>+ draft reply" --> C["Claude Haiku 5.5<br/>via LangChain4j"]
+  W -- "fixed in which version?" --> GQL["GitHub GraphQL"]
+  W -- "triage_report" --> PG
+  W -. "comment mode<br/>off by default" .-> GH
+</pre>
+  <h3>Why it is split this way</h3>
+  <ul>
+    <li><b>Answer GitHub fast, work later.</b> GitHub gives a webhook 10 seconds. The receiver only checks the signature and saves the event (13 ms at p95 in the load test); the slow work (embedding, Claude) happens in the worker.</li>
+    <li><b>Never lose an event.</b> The event and its "send me" row (the outbox) are saved in one database transaction, so a crash can't save one without the other. The relay then sends it to Kafka.</li>
+    <li><b>Never pay twice.</b> GitHub may resend a delivery, and Kafka may deliver a message twice. The delivery id is stored once, and a report is only built if the issue has none yet.</li>
+  </ul>
+</div></section>
+
+<section class="band" id="journey"><div class="in">
+  <h2>One issue's journey, step by step</h2>
+<pre class="mermaid">
+sequenceDiagram
+  autonumber
+  participant G as GitHub
+  participant R as Webhook receiver
+  participant DB as Postgres
+  participant O as Outbox relay
+  participant K as Kafka
+  participant W as Worker
+  participant C as Claude
+  G->>R: POST /webhooks/github (issues: opened)
+  R->>R: check X-Hub-Signature-256 (HMAC-SHA256)
+  R->>DB: save delivery id + outbox row (one transaction)
+  R-->>G: 202 Accepted (milliseconds)
+  O->>DB: read unsent rows
+  O->>K: publish to issue-events (key = repo#number)
+  K->>W: deliver message
+  W->>DB: save issue, store its embedding
+  W->>DB: 3 nearest earlier issues, 10 for labels, doc sections
+  W->>C: same problem as the top match? (only if 90%+)
+  W->>C: which details are missing? (strict JSON)
+  W->>C: draft a reply using only these sources
+  W->>DB: save triage_report
+  Note over W,DB: Maintainer opens triagetag.dev/app.html and reads it
+</pre>
+  <p class="small">The key <code>repo#number</code> sends all events for one issue to the same Kafka partition, so they are handled in order.</p>
+</div></section>
+
+<section class="band" id="states"><div class="in">
+  <h2>State diagrams</h2>
+  <h3>1. A webhook event, from GitHub to a report</h3>
+<pre class="mermaid">
+stateDiagram-v2
+  [*] --> Received: POST /webhooks/github
+  Received --> Rejected: bad signature (401)
+  Received --> Ignored: private repo or unhandled action (202)
+  Received --> Duplicate: delivery id seen before
+  Received --> Stored: delivery id + outbox row saved
+  Stored --> Published: relay sends to Kafka
+  Published --> Consumed: worker picks it up
+  Consumed --> IssueSaved: edited, closed, labeled...
+  Consumed --> Triaging: action = opened, no report yet
+  Triaging --> Reported: report saved
+  Consumed --> Retrying: database error
+  Retrying --> Consumed: Kafka redelivers
+  Rejected --> [*]
+  Ignored --> [*]
+  Duplicate --> [*]
+  IssueSaved --> [*]
+  Reported --> [*]
+</pre>
+  <h3>2. "Add repository" job (runs when someone installs the App)</h3>
+<pre class="mermaid">
+stateDiagram-v2
+  [*] --> QUEUED: installation webhook (or admin)
+  QUEUED --> RUNNING: runner picks the oldest job
+  state RUNNING {
+    [*] --> BACKFILL: load past issues from GitHub
+    BACKFILL --> EMBEDDINGS: embed every issue
+    EMBEDDINGS --> DOCS: load reference docs
+    DOCS --> [*]
+  }
+  RUNNING --> DONE: all steps finished
+  RUNNING --> FAILED: error (reason shown, no auto-retry)
+  RUNNING --> QUEUED: app restarted mid-job
+  FAILED --> QUEUED: admin queues it again
+  DONE --> [*]
+</pre>
+  <h3>3. One call to Claude</h3>
+<pre class="mermaid">
+stateDiagram-v2
+  [*] --> BudgetCheck
+  BudgetCheck --> Paused: today's 200,000 tokens used
+  BudgetCheck --> Calling: under budget
+  Calling --> Parsed: valid strict JSON
+  Calling --> RetryOnce: bad JSON or API error
+  RetryOnce --> Parsed: valid
+  RetryOnce --> Unknown: still bad
+  Parsed --> Counted: add tokens to llm_usage
+  Paused --> [*]: report says "paused"
+  Unknown --> [*]: that part says "unknown"
+  Counted --> [*]
+</pre>
+  <p class="small">A Claude failure never stops a report: only that part says "unknown" or "paused", and duplicates, labels and the "already fixed?" hint still work.</p>
+</div></section>
+
+<section class="band" id="data"><div class="in">
+  <h2>Data model (PostgreSQL, Flyway V1–V13)</h2>
+  <p>All repositories share the same tables; every row carries its <code>repo</code> ("owner/name"), and every query filters by it.</p>
+  <table class="stack">
+    <thead><tr><th>Table</th><th>One row per</th><th>Key columns</th></tr></thead>
+    <tbody>
+      <tr><td><code>webhook_delivery</code></td><td>GitHub delivery</td><td><code>delivery_id</code> (primary key: a resend is ignored), event, action, repo</td></tr>
+      <tr><td><code>outbox_event</code></td><td>Message waiting for Kafka</td><td>topic, <code>message_key</code> = repo#number, payload JSON, <code>sent_at</code> (null = not sent)</td></tr>
+      <tr><td><code>issue</code></td><td>GitHub issue</td><td>repo, number, title, body, state, created_at, <code>raw</code> JSONB; unique (source, external_id)</td></tr>
+      <tr><td><code>issue_label</code></td><td>Issue × label</td><td>issue_id, label_name</td></tr>
+      <tr><td><code>issue_embedding</code></td><td>Issue</td><td>issue_id, model, <code>embedding vector(384)</code>, HNSW index (cosine)</td></tr>
+      <tr><td><code>doc_chunk</code></td><td>Section of the reference docs</td><td>repo, source_url, heading, text, <code>embedding vector(384)</code>, HNSW index</td></tr>
+      <tr><td><code>triage_report</code></td><td>Report</td><td>issue, matches + scores, labels, missing details, draft, model, prompt versions, tokens</td></tr>
+      <tr><td><code>llm_usage</code></td><td>Day</td><td>tokens used, for the daily budget</td></tr>
+      <tr><td><code>repo_job</code></td><td>"Add repository" request</td><td>repo, status (QUEUED / RUNNING / DONE / FAILED), step, done / total</td></tr>
+      <tr><td><code>site_visit</code></td><td>Day × page</td><td>visit counter for the home page's "N visits" line; no visitor data</td></tr>
+      <tr><td><code>repo_setting</code>, <code>posted_comment</code></td><td>Repo / comment</td><td>comment mode (SHADOW / SUGGEST); one comment per issue, reserved before posting</td></tr>
+    </tbody>
+  </table>
+  <p class="small">Why one shared table and not one per repo: one schema, nothing to create on install, and fine for tens of repos. With thousands, partition <code>issue_embedding</code> by repo so each search walks a small index.</p>
+</div></section>
+
+<section class="band" id="api"><div class="in">
+  <h2>APIs</h2>
+  <table class="stack">
+    <thead><tr><th>Endpoint</th><th>Who</th><th>What</th></tr></thead>
+    <tbody>
+      <tr><td><code>POST /webhooks/github</code></td><td>GitHub (HMAC)</td><td>Receive issue and installation events</td></tr>
+      <tr><td><code>GET /repos</code>, <code>GET /reports/{owner}/{repo}[/{number}]</code></td><td>Public</td><td>Repositories and reports shown on the site</td></tr>
+      <tr><td><code>GET /repos/{owner}/{repo}/issues/{n}/similar</code>, <code>…/labels/suggested</code></td><td>Public</td><td>Similar issues and labels on their own</td></tr>
+      <tr><td><code>GET /repos/{owner}/{repo}/job</code></td><td>Public</td><td>Progress of the "Add repository" job</td></tr>
+      <tr><td><code>POST /repo-jobs/…</code>, <code>/backfill/…</code>, <code>/embeddings/…</code>, <code>/docs/…</code></td><td>Admin token</td><td>Load a repo by hand</td></tr>
+      <tr><td><code>POST /reports/{owner}/{repo}/{n}</code>, <code>POST /eval/…</code></td><td>Admin token</td><td>Make one report; run the replay evaluation</td></tr>
+      <tr><td><code>POST /visits?page=…</code>, <code>GET /visits</code></td><td>Public (no token, by design)</td><td>Count a page visit once per browser and day; read the total</td></tr>
+      <tr><td><code>/actuator/health</code>, <code>/actuator/prometheus</code></td><td>Health public; metrics internal only</td><td>Kubernetes probes; metrics for Prometheus</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="band" id="fail"><div class="in">
+  <h2>Failures: what breaks, what happens</h2>
+  <table class="stack">
+    <thead><tr><th>Failure</th><th>What happens</th><th>Tested?</th></tr></thead>
+    <tbody>
+      <tr><td>Kafka down</td><td>Webhooks still accepted (p95 3 ms): events wait in the outbox, sent when Kafka is back</td><td>Yes, rehearsal 10 Nov</td></tr>
+      <tr><td>Postgres down</td><td>Webhook answers an error in 3 s, so GitHub can redeliver; app recovers without restart</td><td>Yes: 45 s outage, 10/10 reports, 0 dead letters</td></tr>
+      <tr><td>Claude down or over budget</td><td>That part says "unknown" or "paused"; duplicates, labels, fix hint still work</td><td>Yes, unit tests + fake LLM</td></tr>
+      <tr><td>Bad message</td><td>Retried, then sent to the dead-letter topic and counted; other messages keep flowing</td><td>Yes</td></tr>
+      <tr><td>Same event twice (GitHub resend, Kafka redelivery)</td><td>Delivery id is a primary key; a report is built only if the issue has none</td><td>Yes</td></tr>
+      <tr><td>App killed mid "Add repository" job</td><td>Job goes back to QUEUED at start-up and finishes</td><td>Yes</td></tr>
+      <tr><td>VM lost</td><td>Nightly <code>pg_dump</code> CronJob; restore with vm-setup.sh. No high availability (one VM)</td><td>Restore tested at deploy</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="band" id="security"><div class="in">
+  <h2>Security</h2>
+  <ul>
+    <li><b>Webhook authenticity:</b> HMAC-SHA256 over the raw body with the shared secret, compared in constant time; wrong signature → 401.</li>
+    <li><b>Admin actions:</b> <code>X-Admin-Token</code> header, constant-time compare; and Traefik doesn't route admin paths at all, so from the internet they are 404. Admin is reached only through an SSH tunnel.</li>
+    <li><b>Least privilege:</b> the App asks only for Issues (read and write) and Metadata (read).</li>
+    <li><b>Secrets:</b> only in environment variables / Kubernetes Secrets, typed on the VM, never in git or logs.</li>
+    <li><b>Public data only:</b> private repositories and their webhooks are ignored, because reports are public.</li>
+    <li><b>Prompt injection:</b> issue text is untrusted. Claude's output is parsed as strict JSON, and the draft may link only to the sources TriageTag retrieved; nothing is posted automatically.</li>
+    <li><b>Known gap:</b> reports are public to anyone. Next: "Sign in with GitHub", showing a repo's reports only to its maintainers (docs/future-enhancements.md).</li>
+  </ul>
+</div></section>
+
+<section class="band" id="obs"><div class="in">
+  <h2>Monitoring</h2>
+  <p>The app exposes metrics at <code>/actuator/prometheus</code> (Micrometer). The ones that matter:</p>
+  <ul>
+    <li><code>triage.webhook.to.report</code>: time from webhook to saved report.</li>
+    <li><code>triage.outbox.unsent</code>: rows waiting for Kafka (should be near 0).</li>
+    <li><code>triage.kafka.dead.letters</code>: messages that failed for good.</li>
+    <li><code>triage.llm.tokens</code>, <code>triage.llm.cost</code>: Claude spend.</li>
+    <li><code>triage.duplicates.suggested</code>, <code>triage.comments</code>: what it decided.</li>
+  </ul>
+  <div class="you"><b>Be honest about this in interviews:</b> a Grafana dashboard is in the repo (<code>deploy/grafana/triage-dashboard.json</code>) and was used in local tests, but Prometheus and Grafana are <b>not deployed on the live VM</b>, to keep it small. On the VM you check health with <code>/actuator/health</code>, <code>kubectl logs</code> and the metrics endpoint through the SSH tunnel. Adding them is one Helm chart (kube-prometheus-stack) or Grafana Cloud's free tier.</div>
+</div></section>
+
+<section class="band" id="scale"><div class="in">
+  <h2>Scaling: what changes at 10× and 1,000×</h2>
+  <table class="stack">
+    <thead><tr><th>Bottleneck</th><th>Today</th><th>Next step</th></tr></thead>
+    <tbody>
+      <tr><td>Worker throughput</td><td>3 consumers, ~10 reports/s each without Claude</td><td>More partitions and app replicas; run the worker as its own Deployment</td></tr>
+      <tr><td>Vector search</td><td>One HNSW index over all repos</td><td>Partition by repo; or a dedicated vector store if it reaches many millions</td></tr>
+      <tr><td>Claude</td><td>Daily global budget</td><td>Per-repo budgets, batching, caching answers for edits</td></tr>
+      <tr><td>GitHub API limits</td><td>One token for backfill</td><td>Use each installation's token (separate rate limit per install)</td></tr>
+      <tr><td>Single VM</td><td>One replica of everything</td><td>Managed Postgres (RDS) and Kafka (MSK), 2+ app replicas behind the load balancer</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="band" id="tradeoffs"><div class="in">
+  <h2>Trade-offs you chose (and the alternative)</h2>
+  <table class="stack">
+    <thead><tr><th>Choice</th><th>Alternative</th><th>Why this one</th></tr></thead>
+    <tbody>
+      <tr><td>Kafka</td><td>Postgres as a queue (<code>FOR UPDATE SKIP LOCKED</code>)</td><td>At 16 issues a day the queue table would work. Kafka gives ordering per issue, retries + dead letters, bursts and scale-out; cost is one more system and ~0.5–1 GB RAM</td></tr>
+      <tr><td>Outbox</td><td>Send to Kafka from the controller</td><td>Two systems can't commit atomically; the outbox removes the dual-write problem</td></tr>
+      <tr><td>pgvector</td><td>Pinecone, Elasticsearch, Qdrant</td><td>One database for issues, vectors, reports and outbox; transactions across all</td></tr>
+      <tr><td>MiniLM in-process</td><td>OpenAI / Voyage embeddings API</td><td>Free, no network call, private; good enough (46.2% vs 26.5%)</td></tr>
+      <tr><td>Claude for judgment only</td><td>Ask the LLM to search everything</td><td>An LLM can't read 43,810 issues per request; search is free and fast</td></tr>
+      <tr><td>Shadow mode default</td><td>Auto-comment</td><td>At a 4% duplicate rate even the strict rule has false alarms</td></tr>
+      <tr><td>k3s on one VM</td><td>EKS, ECS, a PaaS</td><td>Real Kubernetes for about $2.40 a day; no high availability</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="band" id="github"><div class="in">
+  <h2>How GitHub reaches it</h2>
+  <ol>
+    <li><b>The GitHub App</b> (<code>triagetag-sai</code>) is the link. A maintainer installs it on their repos; GitHub then sends events for those repos to the App's webhook URL, <code>https://triagetag.dev/webhooks/github</code>.</li>
+    <li><b>Events it listens to:</b> <code>issues</code> (opened, edited, closed, reopened, labeled, unlabeled…) and <code>installation</code> / <code>installation_repositories</code> (a repo was added, so an "Add repository" job is queued).</li>
+    <li><b>Proof it's really GitHub:</b> GitHub signs every delivery with the webhook secret (HMAC-SHA256, header <code>X-Hub-Signature-256</code>). The app recomputes it and compares in constant time; a mismatch is 401.</li>
+    <li><b>Reading issues:</b> the app reads public issues with a GitHub token (REST for issues, GraphQL for "which PR fixed it, in which release").</li>
+    <li><b>Writing (comment mode only, off by default):</b> the app signs a short JWT with the App's private key, swaps it for a 1-hour installation token, and posts as the App. At most one comment per issue, only at 90%+ and when Claude agrees.</li>
+    <li><b>Private repos are skipped:</b> reports are public pages, so private issues are never stored.</li>
+  </ol>
+  <h3>Comment mode: how to switch it on (operator only)</h3>
+  <p>There is deliberately no button or HTTP endpoint: posting publicly on someone's issue should be a conscious act. It needs two things:</p>
+  <ol>
+    <li><b>The App's identity on the server:</b> <code>GITHUB_APP_ID</code> and the App's private key (<code>.pem</code>), stored in Kubernetes Secrets. Without them the app can't get an installation token, and stays report-only.</li>
+    <li><b>One row per repository</b> in <code>repo_setting</code>, set with SQL on the VM:
+<pre class="cmd"><code>sudo k3s kubectl -n triage exec -it postgres-0 -- psql -U copilot -d triage \
+  -c "INSERT INTO repo_setting VALUES ('owner/repo', 'SUGGEST')"</code></pre>
+      Delete the row (or set <code>'SHADOW'</code>) to switch it off.</li>
+  </ol>
+  <p>Even when on, it comments only if: the issue is open and from outside the team, it isn't a bookkeeping clone, the top match is 90%+ <i>and</i> Claude says "same problem". A <code>posted_comment</code> row is written <i>before</i> posting, with the issue id unique, so a retry or a second instance can never post twice.</p>
+</div></section>
+
+<section class="band" id="use"><div class="in">
+  <h2>How people use it</h2>
+  <div class="grid">
+    <div>
+      <h3>A maintainer</h3>
+      <ol>
+        <li>Click <b>Install on GitHub</b> on triagetag.dev and pick public repos.</li>
+        <li>Wait for the "Add repository" job: it loads and embeds the repo's past issues (minutes for small repos; Spring Boot's 43,810 took about 18).</li>
+        <li>Someone opens an issue. Seconds later, its report is on the Reports page.</li>
+        <li>Read the word, open the best match, copy the draft reply or "Duplicate of #N", and post it yourself.</li>
+      </ol>
+    </div>
+    <div>
+      <h3>A visitor (recruiter, interviewer)</h3>
+      <ol>
+        <li>Open <a href="https://triagetag.dev">triagetag.dev</a>: the hero types out a real report.</li>
+        <li>Click <b>Check issues</b>: 33 example reports on Spring Boot, filters by word.</li>
+        <li>Read <b>How to use</b> for the two-minute guide.</li>
+      </ol>
+      <p class="small">No login: the public pages only read, and show public issues only.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="admin"><div class="in">
+  <h2>Admin access: how you log in</h2>
+  <p>There are no user accounts. Every action that changes data or spends Claude tokens needs one shared secret, the <b>admin token</b>, sent as the
+    <code>X-Admin-Token</code> header. Reads (GET) stay open. On the live site, admin paths aren't even routed: Traefik answers 404 to the internet. So you reach admin through the VM:</p>
+  <ol>
+    <li>Start the instance in AWS (EC2 → Instances → triagetag → Instance state → Start).</li>
+    <li>From the Mac, open a tunnel. It forwards your Mac's port 9090 to the app inside the VM:
+<pre class="cmd"><code>ssh -i ~/.ssh/triagetag-key.pem -L 9090:localhost:9090 ubuntu@32.236.178.230 \
+  'sudo k3s kubectl -n triage port-forward svc/triage-app 9090:80'</code></pre></li>
+    <li>Open <code>http://localhost:9090/admin.html</code> (9090, because 8080 is your local dev app) on the Mac, fill in repository, issue number and the admin token, and run it.</li>
+    <li>If you don't have the token saved, print it on the VM (your terminal only; never paste it in chat):
+<pre class="cmd"><code>sudo k3s kubectl -n triage get secret triage-secrets -o jsonpath='{.data.TRIAGE_ADMIN_TOKEN}' | base64 -d; echo</code></pre></li>
+  </ol>
+  <div class="you"><b>Why no login page:</b> there is nothing per-user to protect, and GitHub already decides who can install on which repo. A login system (sessions, passwords, resets) is the riskiest code a site can have. If private repos or per-maintainer dashboards come later, the right design is "Sign in with GitHub", not our own passwords.</div>
+</div></section>
+
+<section class="band" id="claude"><div class="in">
+  <h2>How Claude is wired in</h2>
+  <table class="stack">
+    <thead><tr><th>Piece</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>Model</td><td><code>claude-haiku-5-5</code> through the Anthropic API ($0.10 / $0.50 per million input / output tokens, as set in application.yml)</td></tr>
+      <tr><td>Library</td><td>LangChain4j 1.22 <code>ChatModel</code>, built by hand in <code>LlmConfig</code> (no starter). Swapping provider = one change there.</td></tr>
+      <tr><td>Interface</td><td><code>TriageLlm</code>: the real one (<code>LangChain4jTriageLlm</code>) or <code>FakeTriageLlm</code> for tests and when no key is set (<code>provider: auto</code>)</td></tr>
+      <tr><td>Budget guard</td><td><code>GuardedTriageLlm</code> wraps it (a decorator): checks the daily budget of 200,000 tokens (about $0.10/day at most), counts tokens in <code>llm_usage</code>, exports cost metrics</td></tr>
+      <tr><td>Key</td><td><code>ANTHROPIC_API_KEY</code> from the environment, stored in the Kubernetes Secret on the VM; never logged</td></tr>
+    </tbody>
+  </table>
+  <h3>The three questions it asks Claude</h3>
+  <ol>
+    <li><b>Duplicate check</b> (only when the top match is 90%+): "Is this the same root problem? Answer yes / no / unsure with a reason", as strict JSON.</li>
+    <li><b>Missing details:</b> which of version, steps to reproduce, expected vs actual, logs are present, missing, or not needed.</li>
+    <li><b>Draft reply (RAG):</b> given the nearest reference-doc sections and similar issues, write a short reply that may link <i>only</i> to those sources. No relevant source means no draft, never a guess.</li>
+  </ol>
+  <p class="small">Similarity itself is not Claude: issues are turned into 384-number vectors by all-MiniLM-L6-v2 running inside the Java app, and pgvector finds the nearest ones. Claude only answers narrow questions on top.</p>
+</div></section>
+
+<section class="band" id="stack"><div class="in">
+  <h2>Tech stack</h2>
+  <table class="stack">
+    <thead><tr><th>Layer</th><th>Choice</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Language, framework</td><td>Java 21, Spring Boot 4.1.1, Maven</td><td>Your day-job stack; easy to defend in interviews</td></tr>
+      <tr><td>Database</td><td>PostgreSQL 16 + pgvector (HNSW, cosine), Flyway V1–V13</td><td>One store for issues, vectors, reports and the outbox</td></tr>
+      <tr><td>Messaging</td><td>Kafka (Spring for Apache Kafka), outbox pattern</td><td>Fast webhook answers, retries, ordering per issue</td></tr>
+      <tr><td>Embeddings</td><td>all-MiniLM-L6-v2, in-process</td><td>Free, no extra service, good enough: 46.2% recall@3 vs keyword 26.5%</td></tr>
+      <tr><td>LLM</td><td>Claude Haiku 5.5 via LangChain4j</td><td>Cheap, fast, strict JSON; behind a budget guard</td></tr>
+      <tr><td>Front end</td><td>Plain HTML, CSS, JS (no build step)</td><td>Four pages served by Spring; nothing to compile</td></tr>
+      <tr><td>Runtime</td><td>k3s on AWS EC2, Traefik, Let's Encrypt, Buildpacks image</td><td>Real Kubernetes on one cheap VM</td></tr>
+      <tr><td>Observability</td><td>Actuator, Micrometer Prometheus metrics; Grafana dashboard JSON in the repo</td><td>Token cost, webhook latency, queue lag (Prometheus/Grafana not deployed on the live VM)</td></tr>
+      <tr><td>Domain, DNS</td><td>triagetag.dev on Cloudflare (DNS only)</td><td>At-cost domain; server keeps its own certificate</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="band" id="know"><div class="in">
+  <h2>What you should know cold</h2>
+  <div class="grid">
+    <div><span class="k">46.2%</span><span class="small">recall@3 on 833 real Spring Boot duplicates (keyword search: 26.5%), replayed in time order</span></div>
+    <div><span class="k">13 ms</span><span class="small">webhook answer time at p95, over 500 test webhooks</span></div>
+    <div><span class="k">≤ $0.001</span><span class="small">Claude cost per report; daily cap 200,000 tokens</span></div>
+    <div><span class="k">43,810</span><span class="small">Spring Boot issues stored and searched</span></div>
+  </div>
+  <h3>Interview questions to rehearse</h3>
+  <ol>
+    <li><b>Why an outbox instead of sending to Kafka from the controller?</b> Saving to the database and sending to Kafka are two systems; without the outbox a crash between them loses or duplicates the event.</li>
+    <li><b>How do you stop double reports?</b> The delivery id is unique in <code>webhook_delivery</code>, and the worker builds a report only if the issue has none.</li>
+    <li><b>Why vectors plus an LLM, not just an LLM?</b> Vectors search 43,810 issues in milliseconds for free; Claude is only asked a yes/no about the top match, which keeps cost and false alarms down.</li>
+    <li><b>What happens when Claude is down or over budget?</b> That part says "unknown" or "paused"; the report still has duplicates, labels and the fix hint.</li>
+    <li><b>Why is comment mode off by default?</b> On 1,000 non-duplicates, even the strict rule raised false alarms; a wrong public "duplicate" comment annoys a real person, so a human decides.</li>
+    <li><b>Could you do it without Kafka?</b> Yes at today's traffic: a Postgres queue table would work. Kafka was chosen for ordering per issue, retries and a dead-letter topic, burst absorption and scaling out; the cost is one more system to run.</li>
+    <li><b>Why one table for all repos?</b> Simpler schema, nothing to create on install; every query filters by repo. At thousands of repos, partition by repo.</li>
+    <li><b>What is HNSW?</b> A layered graph of nearest neighbours; a search hops greedily toward the query vector, checking a few hundred vectors instead of all. Approximate, but milliseconds.</li>
+    <li><b>How do you know it works?</b> A time-ordered replay against maintainer-marked duplicates, with a keyword baseline, plus false-alarm rates on 1,000 non-duplicates.</li>
+    <li><b>How do you monitor it?</b> Micrometer metrics (webhook-to-report time, unsent outbox rows, dead letters, token cost); dashboard in the repo; not deployed live, and I'd say so.</li>
+  </ol>
+  <p class="small">Source of truth: the repo's README, docs/m1–m6 reports, and the code in <code>com.saisanketh.triage</code>. Written 5 Dec 2026, expanded 6 Dec 2026.</p>
+</div></section>
+</body>
+</html>
