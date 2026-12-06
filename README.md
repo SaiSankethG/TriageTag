@@ -77,7 +77,7 @@ Let's Encrypt certificate.
 flowchart LR
   GH["GitHub<br/>(repo with the App installed)"]
   U["Maintainer's browser"]
-  subgraph VM["AWS EC2 VM · k3s"]
+  subgraph VM["AWS EC2 VM, k3s"]
     TR["Traefik<br/>HTTPS, public paths only"]
     API["Spring Boot app<br/>webhook receiver + REST + pages"]
     PG[("PostgreSQL 16<br/>+ pgvector")]
@@ -87,16 +87,16 @@ flowchart LR
   C["Claude Haiku 5.5<br/>via LangChain4j"]
   GQL["GitHub GraphQL"]
 
-  GH -- "issues webhook<br/>HMAC-signed" --> TR
-  U -- "triagetag.dev" --> TR
+  GH -->|"issues webhook, HMAC-signed"| TR
+  U -->|"triagetag.dev"| TR
   TR --> API
-  API -- "1 transaction:<br/>delivery id + outbox row" --> PG
-  PG -- "outbox relay" --> K
+  API -->|"1 transaction: delivery id + outbox row"| PG
+  PG -->|"outbox relay"| K
   K --> W
-  W -- "vectors, nearest earlier issues,<br/>labels, doc sections, triage_report" --> PG
-  W -- "2 narrow questions<br/>+ draft reply" --> C
-  W -- "fixed in which version?" --> GQL
-  W -. "comment mode<br/>off by default" .-> GH
+  W -->|"vectors, nearest earlier issues, labels, doc sections, triage_report"| PG
+  W -->|"2 narrow questions + draft reply"| C
+  W -->|"fixed in which version?"| GQL
+  W -.->|"comment mode, off by default"| GH
 ```
 
 **One issue, step by step.** The same system, as the calls happen in order:
