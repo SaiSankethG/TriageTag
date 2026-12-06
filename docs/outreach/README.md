@@ -1,0 +1,15 @@
+# Outreach trial results
+
+On 6 Dec 2026 TriageTag was run, read-only, on the 10 newest issues of three Java projects. Nothing was posted on their
+GitHub. Each file shows what the assistant found, checked by hand, including what it got wrong.
+
+| Project | Earlier issues loaded | Strongest finding | File |
+|---|---|---|---|
+| langchain4j/langchain4j | 2,846 | Related earlier fixes for 3 of 10 issues; no clear duplicate | [langchain4j.md](langchain4j.md) |
+| spring-projects/spring-ai | 3,027 | #7536 repeats the open #6978 (DeepSeek drops images); #7536 has no reply yet | [spring-ai.md](spring-ai.md) |
+| spring-projects/spring-security | 14,050 | Area label `in: oauth2` right on 5 of 6; Claude check correctly rejected a 94% false alarm | [spring-security.md](spring-security.md) |
+
+**How it was run.** All of each project's past issues were loaded and embedded (all-MiniLM-L6-v2). Each new issue was then
+compared only with issues opened before it. The Claude duplicate check runs only when the top match is 90% similar or more.
+Reference docs are set up only for spring-boot, so draft replies here can cite earlier issues but not the project's docs.
+AI cost: 50,347 tokens on Claude Haiku 5.5 for all 30 issues, about $0.05.
