@@ -104,6 +104,37 @@ class GitHubIssueMapperTest {
         assertThat(mapper.isPullRequest(realIssue)).isFalse();
     }
 
+    @Test
+    void removesNulCharactersThatPostgresCannotStore() {
+        // In JSON text a NUL is written as backslash-u-0-0-0-0. Built with (char) 92 so the
+        // Java compiler does not turn it into a real NUL inside this source file.
+        String nul = (char) 92 + "u0000";
+        JsonNode node = json.readTree("{\"id\": 1, \"number\": 7,"
+                + " \"repository_url\": \"https://api.github.com/repos/octo-org/hello\","
+                + " \"title\": \"Crash" + nul + " on start\","
+                + " \"body\": \"log:" + nul + nul + "end\","
+                + " \"labels\": [{\"name\": \"bug" + nul + "\"}]}");
+
+        Issue issue = mapper.toIssue(node);
+
+        assertThat(issue.getTitle()).isEqualTo("Crash on start");
+        assertThat(issue.getBody()).isEqualTo("log:end");
+        assertThat(issue.getLabels()).containsExactly("bug");
+        assertThat(issue.getRaw()).doesNotContain(nul).contains("Crash on start");
+    }
+
+    @Test
+    void keepsTextThatOnlyLooksLikeAnEscapedNul() {
+        char bs = (char) 92;
+        String escapedBackslashThenText = "" + bs + bs + "u0000";   // the issue really shows a backslash and "u0000"
+        String realNul = "" + bs + "u0000";
+
+        assertThat(GitHubIssueMapper.withoutNulEscapes("\"a" + escapedBackslashThenText + "\""))
+                .isEqualTo("\"a" + escapedBackslashThenText + "\"");
+        assertThat(GitHubIssueMapper.withoutNulEscapes("\"a" + bs + bs + realNul + "\""))
+                .isEqualTo("\"a" + bs + bs + "\"");
+    }
+
     private JsonNode readFixture(String name) throws IOException {
         try (InputStream in = getClass().getResourceAsStream("/github/" + name)) {
             return json.readTree(in);

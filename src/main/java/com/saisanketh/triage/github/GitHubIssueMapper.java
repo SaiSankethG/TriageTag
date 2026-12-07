@@ -45,7 +45,7 @@ public class GitHubIssueMapper {
             }
         }
 
-        issue.setRaw(json.toString());  // the full JSON, unchanged, for the raw jsonb column
+        issue.setRaw(withoutNulEscapes(json.toString()));  // the full JSON, for the raw jsonb column
         return issue;
     }
 
@@ -68,7 +68,25 @@ public class GitHubIssueMapper {
         if (value == null || value.isNull()) {
             return null;
         }
-        return value.asString();
+        return withoutNul(value.asString());
+    }
+
+    /**
+     * Postgres cannot store the NUL character (code 0) in a text column. A few GitHub issues
+     * contain one (often pasted from a binary log), and saving them failed with
+     * "invalid byte sequence for encoding UTF8: 0x00", which stopped the whole backfill.
+     */
+    static String withoutNul(String text) {
+        return text == null ? null : text.replace("\0", "");
+    }
+
+    /**
+     * Same problem for the jsonb column: there NUL arrives written as the six characters
+     * backslash-u-0-0-0-0. Remove it only when that backslash is a real escape, not the second
+     * half of an escaped backslash (an issue that literally shows "\\u0000" must keep it).
+     */
+    static String withoutNulEscapes(String json) {
+        return json.replaceAll("(?<!\\\\)((?:\\\\\\\\)*)\\\\u0000", "$1");
     }
 
     /** GitHub times look like "2024-03-01T10:15:30Z" (ISO-8601, UTC), which Instant.parse reads. */

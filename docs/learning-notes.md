@@ -3146,3 +3146,26 @@ browsers show it inconsistently.
    that isn't stored (the server answers 404), so hiding them is correct.
 3. *Why build the options with `createElement` and not `innerHTML`?* Repository names come from the server. Setting
    `textContent` can never run HTML, and a test bans `innerHTML` on these pages.
+
+## Backfill fix: NUL characters in GitHub issues (7 Dec 2026)
+
+**What happened.** Loading apache/hudi, helidon-io/helidon and apache/seatunnel stopped with "Database error".
+The log said `invalid byte sequence for encoding "UTF8": 0x00`. A few issues contain the NUL character
+(code 0, usually pasted from a binary log). Java strings can hold it, but Postgres text and jsonb columns cannot,
+so one bad issue failed the save and stopped the whole backfill.
+
+**The fix.** `GitHubIssueMapper` removes NUL from every text field it reads (title, body, labels, ...), and removes
+its JSON escape (backslash + `u0000`) from the raw JSON before it goes into the jsonb column. The raw-JSON rule
+skips a backslash that is itself escaped, so an issue that literally shows the text `\u0000` keeps it.
+
+**Why in the mapper.** Every GitHub issue (backfill and webhooks) passes through this one class, so one change
+covers both paths. Rejected alternative: catch the error and skip the issue. That loses real issues, and a
+duplicate we never stored can never be found.
+
+**Interview questions**
+1. *Why can't Postgres store NUL?* Postgres keeps text as C-style strings, where byte 0 marks the end, so it
+   refuses 0x00 in text, and jsonb refuses the `\u0000` escape for the same reason.
+2. *Why fix it in the mapper and not in the database layer?* The mapper is the single place where outside data
+   becomes our `Issue`. Cleaning input at the boundary keeps the rest of the code simple.
+3. *How did you test it?* A unit test builds an issue with NUL in the title, body and a label and checks they come
+   out clean, plus a test that the escaped-backslash case is left alone. All 309 tests pass.
