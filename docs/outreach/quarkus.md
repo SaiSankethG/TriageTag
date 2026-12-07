@@ -27,17 +27,3 @@ contributor reports.
 ## What it couldn't do
 
 - **No docs:** draft replies can cite earlier issues only; the Quarkus guides aren't loaded yet.
-
-## Draft message (posted in GitHub Discussions, Community)
-
-> Hi Quarkus folks,
->
-> I've been building a side project called TriageTag. It looks at a new GitHub issue and points out older issues that look similar, plus anything the reporter forgot to include (version, logs, steps). It's free and open source, and it doesn't post anything on GitHub.
->
-> Out of curiosity I ran it on your 10 latest issues. One thing it caught: #59096 (reflection-free Jackson deserializer ignoring the `@JsonAnySetter` value type) looks like the same family of bug as #55778, which was fixed in July, so that fix is probably the place to look. You can see what it showed here: [TriageTag report for #59096](https://triagetag.dev/app.html?repo=quarkusio/quarkus&number=59096)
->
-> It also got a few things wrong, which I've written down here: [results and mistakes](https://github.com/SaiSankethG/TriageTag/blob/main/docs/outreach/quarkus.md)
->
-> If it sounds useful, I'm happy to keep running it on new issues for a couple of weeks and share the notes, no setup needed on your side. If not, no worries at all. Either way, I'm open to any questions, ideas or improvements you'd like to see. Thanks for all the work on Quarkus!
->
-> Sai

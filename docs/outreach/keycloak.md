@@ -25,17 +25,3 @@ Flagged on the 2 flaky-test issues and 2 CIMD issues. Not useful for flaky-test 
 ## What it couldn't do
 
 - **No docs:** draft replies can cite earlier issues only; the Keycloak docs aren't loaded yet.
-
-## Draft message (posted in GitHub Discussions, Ideas)
-
-> Hi Keycloak folks,
->
-> I've been building a side project called TriageTag. It looks at a new GitHub issue and points out older issues that look similar, suggests labels, and flags anything the reporter forgot to include. It's free and open source, and it doesn't post anything on GitHub.
->
-> Out of curiosity I ran it on your 10 latest issues. One thing it caught: #55815 (speeding up the PQC rollout) covers the same ground as the open #45168 (PQC readiness), and #55815 hasn't had a reply yet. It also correctly told apart the two new RoleInvalidationClusterTest flaky-test reports from older look-alikes. You can see what it showed here: [TriageTag report for #55815](https://triagetag.dev/app.html?repo=keycloak/keycloak&number=55815)
->
-> It also got a few things wrong (some labels), which I've written down here: [results and mistakes](https://github.com/SaiSankethG/TriageTag/blob/main/docs/outreach/keycloak.md)
->
-> If it sounds useful, I'm happy to keep running it on new issues for a couple of weeks and share the notes, no setup needed on your side. If not, no worries at all. Either way, I'm open to any questions, ideas or improvements you'd like to see. Thanks for all the work on Keycloak!
->
-> Sai

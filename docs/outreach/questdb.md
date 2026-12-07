@@ -24,17 +24,3 @@ Flagged on 5 of 10, mostly "no logs" or "no expected vs actual". The two flaky-t
 
 - **No docs:** draft replies can cite earlier issues only; the QuestDB docs aren't loaded.
 - Most of these issues come from contributors who already know the code, so "possible duplicate" help matters less here than for outside reports.
-
-## Draft message (for GitHub Discussions, Show and tell)
-
-> Hi QuestDB folks,
->
-> I've been building a side project called TriageTag. It looks at a new GitHub issue and points out older issues that look similar, suggests labels, and flags anything the reporter forgot to include. It uses a small embedding model to find similar issues and Claude for the checks. It's free and open source, and it doesn't post anything on GitHub.
->
-> Out of curiosity I ran it on your 10 latest issues. One thing it caught: #8730 (functions keeping native buffers after the cursor closes) is the same bug as #5849 from July 2025 (cursorClosed() not called for GROUP BY, json_extract() buffers), which was closed as not planned. #8730 is the much fuller report, so linking the two might save someone a search later. You can see what it showed here: [TriageTag report for #8730](https://triagetag.dev/app.html?repo=questdb/questdb&number=8730)
->
-> It also got things wrong (it missed most labels), which I've written down here: [results and mistakes](https://github.com/SaiSankethG/TriageTag/blob/main/docs/outreach/questdb.md)
->
-> If it sounds useful, I'm happy to keep running it on new issues for a couple of weeks and share the notes, no setup needed on your side. If not, no worries at all. Either way, I'm open to any questions, ideas or improvements you'd like to see. Thanks for all the work on QuestDB!
->
-> Sai

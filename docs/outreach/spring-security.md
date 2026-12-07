@@ -28,25 +28,3 @@ Flagged on 6 of 10. Fair for #20212 and #20214 (no version, no logs). Not useful
 
 - **No docs:** draft replies can cite earlier issues only (5 of 10 had one); the Spring Security reference docs aren't
   loaded yet.
-
-## Draft message (posted in GitHub Discussions)
-
-> **Title:** Tried a small triage tool on your recent issues
->
-> Hi Spring Security folks,
->
-> I've been building a side project called TriageTag. It looks at a new GitHub issue and points out older issues that
-> look similar, suggests a label, and flags anything the reporter forgot to include. It's free and open source, and it
-> doesn't post anything on GitHub.
->
-> I ran it on your 10 latest issues. It picked the right area label (`in: oauth2`) for 5 of the 6 issues still waiting
-> for triage, and it linked #20232 to #5668, an earlier change to the same check. It also got a couple of labels wrong,
-> which I've noted here:
-> https://github.com/SaiSankethG/TriageTag/blob/main/docs/outreach/spring-security.md
->
-> It's still early, so I'd really welcome ideas for improvement or any questions.
->
-> If it sounds useful, I'm happy to keep running it on new issues for a couple of weeks and share the notes, no setup
-> needed on your side. If not, no worries. Thanks for all the work on Spring Security!
->
-> Sai
