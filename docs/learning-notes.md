@@ -3169,3 +3169,13 @@ duplicate we never stored can never be found.
    becomes our `Issue`. Cleaning input at the boundary keeps the rest of the code simple.
 3. *How did you test it?* A unit test builds an issue with NUL in the title, body and a label and checks they come
    out clean, plus a test that the escaped-backslash case is left alone. All 309 tests pass.
+
+## Landing page: show 6 featured repositories (8 Dec 2026)
+**What:** the "Works across your repositories" table on the home page now shows a fixed list of 6 well-known projects (Spring Boot, Quarkus, Keycloak, Spring AI, LangChain4j, QuestDB) instead of every repository with a report, plus one "See all repositories in the reports page" link. The full list still lives in the reports page's repository switcher.
+**Why this way:** 16 rows (including test repos like Codertocat/Hello-World) made the page long and looked like a database dump. A short, chosen list reads as proof; the link keeps the rest one click away. If none of the featured repos exist (a fresh install), it falls back to the first 6 triaged repos.
+**Rejected:** a server-side `?limit=6` on `GET /repos`. The reports page needs the full list from the same endpoint, and the choice of which repos to feature is a page decision, not an API one.
+
+**Interview questions**
+1. *Why hard-code the featured list in the page?* It's a marketing choice that changes rarely; keeping it next to the markup makes it easy to see and edit. The API stays generic.
+2. *What happens if a featured repo is deleted?* `.filter(Boolean)` drops missing ones; if all are missing, the first 6 triaged repos are shown.
+3. *Why not paginate?* The goal is a short teaser, not browsing; browsing belongs to the reports page.

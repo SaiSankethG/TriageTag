@@ -509,11 +509,19 @@
   }
 
   // --- 5. the repositories the assistant has issues for ---
+  // Only a few well-known projects are shown here; the rest are in the reports page's repository switcher.
+  const FEATURED = ['spring-projects/spring-boot', 'quarkusio/quarkus', 'keycloak/keycloak',
+    'spring-projects/spring-ai', 'langchain4j/langchain4j', 'questdb/questdb'];
   function renderRepos(allRepos) {
-    const repos = allRepos.filter(r => r.triaged > 0);   // Round 21: only repositories with at least one report
-    $('repo-rows').replaceChildren(...(repos.length ? repos.map(r => el('tr', {},
+    const triaged = allRepos.filter(r => r.triaged > 0);   // Round 21: only repositories with at least one report
+    const featured = FEATURED.map(name => triaged.find(r => r.repo === name)).filter(Boolean);
+    const repos = featured.length ? featured : triaged.slice(0, 6);
+    const rows = repos.map(r => el('tr', {},
       el('td', {}, r.repo), el('td', { class: 'num' }, r.issues.toLocaleString()), el('td', { class: 'num' }, r.triaged.toLocaleString()),
-      el('td', {}, el('a', { href: appLink(r.repo) }, 'Open')))) : [el('tr', {}, el('td', { colspan: '4', class: 'muted' }, 'No repositories yet. Install the GitHub App to add one.'))]));
+      el('td', {}, el('a', { href: appLink(r.repo) }, 'Open'))));
+    if (triaged.length > repos.length) rows.push(el('tr', {}, el('td', { colspan: '4' },
+      el('a', { href: appLink(repos[0].repo) }, 'See all repositories in the reports page'))));
+    $('repo-rows').replaceChildren(...(rows.length ? rows : [el('tr', {}, el('td', { colspan: '4', class: 'muted' }, 'No repositories yet. Install the GitHub App to add one.'))]));
   }
 
   // --- 3. the steps play one after another; a click, hover or focus stops the autoplay ---
