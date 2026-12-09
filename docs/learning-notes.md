@@ -3179,3 +3179,13 @@ duplicate we never stored can never be found.
 1. *Why hard-code the featured list in the page?* It's a marketing choice that changes rarely; keeping it next to the markup makes it easy to see and edit. The API stays generic.
 2. *What happens if a featured repo is deleted?* `.filter(Boolean)` drops missing ones; if all are missing, the first 6 triaged repos are shown.
 3. *Why not paginate?* The goal is a short teaser, not browsing; browsing belongs to the reports page.
+
+## Fix: browsers kept the old page after a deploy (9 Dec 2026)
+**What happened:** after the 8 Dec deploy, the server sent the new landing page, but browsers that had visited before still showed the old one. The built jar stamps every file with the same date (1 Jan 1980), so Spring sends `Last-Modified: 1980`. Pages are `Cache-Control: no-cache`, so the browser asks "changed since 1980?" (`If-Modified-Since`) and the server answers "304 Not Modified" forever.
+**Fix:** `spring.web.resources.cache.use-last-modified: false`. With no Last-Modified the browser can't ask a conditional question, so it downloads the page each time (pages are small). A test checks the setting stays.
+**Rejected:** `ShallowEtagHeaderFilter` (ETag from a hash of the response). It keeps 304s correct, but it also wraps API responses and adds a moving part; for a few small pages a full download is fine.
+
+**Interview questions**
+1. *What does `Cache-Control: no-cache` mean?* The browser may keep a copy but must check with the server before using it. It is not "don't store" (that is `no-store`).
+2. *How did you find it?* `curl -H "If-Modified-Since: Tue, 01 Jan 1980 00:00:01 GMT" https://triagetag.dev/` returned 304 right after a deploy.
+3. *Why does the jar have 1980 dates?* Reproducible builds: fixed timestamps make the same source produce identical jars and images.

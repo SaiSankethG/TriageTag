@@ -8,6 +8,9 @@ spring:
           # Pages, theme.css and theme.js: the browser must re-check them on every load (it still reuses its copy when
           # nothing changed). Without this, browsers mixed old and new files and the header looked different per page.
           no-cache: true
+        # The built jar stamps every file with 1 Jan 1980, so Last-Modified never changes and browsers that had visited got
+        # "304 Not Modified" after every deploy and kept the old page. Without Last-Modified they download the page each time.
+        use-last-modified: false
   task:
     scheduling:
       pool:

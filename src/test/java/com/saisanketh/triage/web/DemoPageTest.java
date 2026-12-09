@@ -11,6 +11,21 @@ import static org.assertj.core.api.Assertions.assertThat;
 class DemoPageTest {
 
     @Test
+    void pagesAreNotCachedByTheJarsFixed1980Date() throws Exception {
+        String yml = new ClassPathResource("application.yml").getContentAsString(StandardCharsets.UTF_8);
+
+        // Every file in the jar has the same 1980 date, so Last-Modified would answer 304 forever and hide new deploys.
+        assertThat(yml).contains("no-cache: true", "use-last-modified: false");
+    }
+
+    @Test
+    void theLandingPageShowsOnlyTheFeaturedRepositories() throws Exception {
+        String html = new ClassPathResource("static/index.html").getContentAsString(StandardCharsets.UTF_8);
+
+        assertThat(html).contains("const FEATURED = [", "triaged.slice(0, 6)", "See all repositories in the reports page");
+    }
+
+    @Test
     void theReportsPageCallsTheReportApiAndNeverInsertsHtml() throws Exception {
         String html = new ClassPathResource("static/app.html").getContentAsString(StandardCharsets.UTF_8);
 
