@@ -19,6 +19,16 @@ class DemoPageTest {
     }
 
     @Test
+    void everyPageHasTheThreeBarFavicon() throws Exception {
+        String icon = new ClassPathResource("static/favicon.svg").getContentAsString(StandardCharsets.UTF_8);
+        assertThat(icon).contains("#e5584a", "#e6a832", "#4fae78");   // the red, amber and green bars of the header logo
+        for (String page : new String[]{"index.html", "app.html", "guide.html", "admin.html"}) {
+            assertThat(new ClassPathResource("static/" + page).getContentAsString(StandardCharsets.UTF_8))
+                    .as(page).contains("<link rel=\"icon\" href=\"/favicon.svg\" type=\"image/svg+xml\">");
+        }
+    }
+
+    @Test
     void theLandingPageShowsOnlyTheFeaturedRepositories() throws Exception {
         String html = new ClassPathResource("static/index.html").getContentAsString(StandardCharsets.UTF_8);
 

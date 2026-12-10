@@ -3189,3 +3189,12 @@ duplicate we never stored can never be found.
 1. *What does `Cache-Control: no-cache` mean?* The browser may keep a copy but must check with the server before using it. It is not "don't store" (that is `no-store`).
 2. *How did you find it?* `curl -H "If-Modified-Since: Tue, 01 Jan 1980 00:00:01 GMT" https://triagetag.dev/` returned 304 right after a deploy.
 3. *Why does the jar have 1980 dates?* Reproducible builds: fixed timestamps make the same source produce identical jars and images.
+
+## Favicon: the three-bar logo in the browser tab (10 Dec 2026)
+**What:** `static/favicon.svg` draws the header's red, amber and green bars, and every page links it with `<link rel="icon" href="/favicon.svg" type="image/svg+xml">`. Before, the tab showed the browser's default globe.
+**Why SVG:** one small text file, sharp at every size (tab, bookmarks, retina screens), and it uses the same colours as the logo. **Rejected:** a `favicon.ico` with several bitmap sizes; it only matters for very old browsers.
+
+**Interview questions**
+1. *How does the browser find a favicon?* It uses `<link rel="icon">` from the page; if there is none, it asks for `/favicon.ico`.
+2. *Why the bright colours, not the light-theme ones?* The tab bar can be light or dark; the brighter red/amber/green stay visible on both.
+3. *Does it need a cache-buster?* Browsers cache favicons hard; with the new no-Last-Modified setting a reload fetches it, and a hard refresh always does.
