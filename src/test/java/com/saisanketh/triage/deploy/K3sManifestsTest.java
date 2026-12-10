@@ -111,7 +111,7 @@ class K3sManifestsTest {
             List<String> routed = paths.stream().map(p -> (String) map(p).get("path")).toList();
 
             assertThat(routed).containsExactlyInAnyOrder("/webhooks/github", "/", "/index.html", "/app.html", "/guide.html",
-                    "/theme.css", "/theme.js", "/reports", "/repos", "/settings", "/visits", "/actuator/health");
+                    "/theme.css", "/theme.js", "/favicon.svg", "/reports", "/repos", "/settings", "/visits", "/actuator/health");
             assertThat(routed).noneMatch(p -> p.startsWith("/backfill") || p.startsWith("/eval") || p.startsWith("/embeddings")
                     || p.startsWith("/docs") || p.startsWith("/repo-jobs") || p.startsWith("/actuator/prometheus"));
         }
