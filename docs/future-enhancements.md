@@ -2,6 +2,16 @@
 
 Planned work that isn't built yet. Newest first.
 
+## 2. Jira support: triage Jira issues the same way as GitHub issues
+
+*Recorded 10 Dec 2026. Status: planned, not started. Comes after sign-in (section 1 below).*
+
+**Why.** Many projects, including a lot of Apache ones, track bugs in Jira instead of GitHub Issues. The duplicate problem is the same there, so the same pipeline should work.
+
+**How it would work (outline).** A Jira source next to the GitHub one: load past issues with the Jira REST API, receive new ones through a Jira webhook, and map them into the same `issue` table with a source field. The embedding, duplicate check, labels, missing details and draft reply stay unchanged. Reports stay private to people with access, using the same idea as GitHub sign-in.
+
+**Open questions.** Jira Cloud vs Data Center; how to authenticate (Atlassian OAuth app vs API token); how Jira components and labels map to suggested labels.
+
 ## 1. Sign in with GitHub: reports visible only to a repository's maintainers
 
 *Recorded 5 Dec 2026. Status: planned, not started.*
