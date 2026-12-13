@@ -9,6 +9,8 @@ Built with Java 21, Spring Boot 4, Kafka, PostgreSQL + pgvector, Claude Haiku 5.
 
 **Live: [triagetag.dev](https://triagetag.dev)** · [Install the GitHub App](https://github.com/apps/triagetag-sai/installations/new) · [Example report](https://triagetag.dev/app.html?repo=spring-projects/spring-boot&number=52465)
 
+**Write-up:** [I built an AI tool that spots duplicate GitHub issues: results from Spring, Keycloak and QuestDB](https://dev.to/g01san/i-built-triagetag-an-ai-assistant-that-takes-the-busywork-out-of-github-issue-triage-5ff4) (what it got right, and what it got wrong)
+
 > The site runs on one AWS VM (Sydney). If a link is slow to open, give it a few seconds.
 
 | Home (light) | A report | Home (dark) |
