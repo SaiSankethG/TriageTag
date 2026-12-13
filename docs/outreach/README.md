@@ -31,4 +31,5 @@ AI cost: 97,629 tokens on Claude Haiku 5.5 for the first 50 issues (about $0.10)
 | 7 Dec 2026 | questdb/questdb | Discussions, Show and tell | [#8767](https://github.com/questdb/questdb/discussions/8767) | waiting |
 | 7 Dec 2026 | apache/shardingsphere | Discussions, Show and tell | [#40597](https://github.com/apache/shardingsphere/discussions/40597) | waiting |
 
-**Write-up:** 10 Dec 2026, dev.to: [I built TriageTag: An AI assistant that takes the busywork out of GitHub issue triage](https://dev.to/g01san/i-built-triagetag-an-ai-assistant-that-takes-the-busywork-out-of-github-issue-triage-5ff4)
+**Write-up:** 10 Dec 2026, dev.to (original): [I built an AI tool that spots duplicate GitHub issues: results from Spring, Keycloak and QuestDB](https://dev.to/g01san/i-built-triagetag-an-ai-assistant-that-takes-the-busywork-out-of-github-issue-triage-5ff4)
+Copy: 13 Dec 2026, Hashnode, canonical URL set to the dev.to post: [saisankethg.hashnode.dev](https://saisankethg.hashnode.dev/i-built-triagetag-an-ai-assistant-that-takes-the-busywork-out-of-github-issue-triage)
