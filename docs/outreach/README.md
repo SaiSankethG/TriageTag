@@ -28,7 +28,7 @@ AI cost: 97,629 tokens on Claude Haiku 5.5 for the first 50 issues (about $0.10)
 | 6 Dec 2026 | langchain4j/langchain4j | Discussions, Show and tell | [#7439](https://github.com/langchain4j/langchain4j/discussions/7439) | waiting |
 | 6 Dec 2026 | keycloak/keycloak | Discussions, Ideas | [#55838](https://github.com/keycloak/keycloak/discussions/55838) | waiting |
 | 7 Dec 2026 | quarkusio/quarkus | Discussions, Community | [#59126](https://github.com/quarkusio/quarkus/discussions/59126) | waiting |
-| 7 Dec 2026 | questdb/questdb | Discussions, Show and tell | [#8767](https://github.com/questdb/questdb/discussions/8767) | waiting |
+| 7 Dec 2026 | questdb/questdb | Discussions, Show and tell | [#8767](https://github.com/questdb/questdb/discussions/8767) | waiting; follow-up posted 17 Dec (#8730 fixed in #8741) |
 | 7 Dec 2026 | apache/shardingsphere | Discussions, Show and tell | [#40597](https://github.com/apache/shardingsphere/discussions/40597) | waiting |
 
 **Write-up:** 10 Dec 2026, dev.to (original): [I built an AI tool that spots duplicate GitHub issues: results from Spring, Keycloak and QuestDB](https://dev.to/g01san/i-built-triagetag-an-ai-assistant-that-takes-the-busywork-out-of-github-issue-triage-5ff4)
