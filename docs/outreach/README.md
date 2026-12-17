@@ -33,3 +33,4 @@ AI cost: 97,629 tokens on Claude Haiku 5.5 for the first 50 issues (about $0.10)
 
 **Write-up:** 10 Dec 2026, dev.to (original): [I built an AI tool that spots duplicate GitHub issues: results from Spring, Keycloak and QuestDB](https://dev.to/g01san/i-built-triagetag-an-ai-assistant-that-takes-the-busywork-out-of-github-issue-triage-5ff4)
 Copy: 13 Dec 2026, Hashnode, canonical URL set to the dev.to post: [saisankethg.hashnode.dev](https://saisankethg.hashnode.dev/i-built-triagetag-an-ai-assistant-that-takes-the-busywork-out-of-github-issue-triage)
+Copy: Medium, canonical URL set to the dev.to post: [medium.com/@g01sanketh](https://medium.com/@g01sanketh/i-built-an-ai-tool-that-spots-duplicate-github-issues-results-from-spring-keycloak-and-questdb-b6c2e9176af1)
