@@ -3198,3 +3198,33 @@ duplicate we never stored can never be found.
 1. *How does the browser find a favicon?* It uses `<link rel="icon">` from the page; if there is none, it asks for `/favicon.ico`.
 2. *Why the bright colours, not the light-theme ones?* The tab bar can be light or dark; the brighter red/amber/green stay visible on both.
 3. *Does it need a cache-buster?* Browsers cache favicons hard; with the new no-Last-Modified setting a reload fetches it, and a hard refresh always does.
+
+## Report page: "What's different" between an issue and its best match (23 Dec 2026)
+**What:** above the two cards in "This issue and its best match", a small box shows the words that differ between the two titles,
+with those words highlighted. Example (keycloak #55833 vs #35172, 94.1% similar): "This issue: **Role**InvalidationClusterTest /
+#35172: **Group**InvalidationClusterTest". If the titles are identical it says so ("compare the descriptions below"); if they are
+mostly different it shows nothing.
+**Why:** a reader tried the Keycloak report on an iPhone and wrote that the Role/Group difference was easy to miss, because flaky-test
+reports share one format and the long names wrap over several lines. Spotting "same format, different test" is exactly the mistake
+the write-up admits, so the page now points at it.
+**How it works, in plain words:**
+1. Split each title into words: at spaces, at capital letters (`RoleInvalidation` -> Role, Invalidation), at digits and punctuation.
+2. Find the longest run of words both titles share, in order (the "longest common subsequence", a small table filled from the end).
+   The words left over on each side are the ones that differ.
+3. Show the box only when 1 to 3 words differ on each side and at least 60% of the words are shared. Very long names are cut to the
+   part around the difference (the class name, not the whole `org.keycloak...` path).
+Tried on all 163 live reports: 7 get highlighted words (Keycloak Role/Group and With/Without, Helidon 4.x/27.x, Spring Security
+version numbers, SeaTunnel Twilio/Intercom), 4 have identical titles, and the other 152 show no box.
+**Rejected:** a ready-made diff library (needs a new dependency, which the project rules don't allow without asking, and character
+diffs mark letters inside words, which is harder to read than whole words). Also rejected: colouring the differences inside the two
+cards only. The reader's second message asked for it *above* the cards, where it's seen first on a phone.
+**Tests:** `node scripts/title-diff-check.js` runs the page's own code (between two markers in app.html) on 8 cases, including the
+reader's example, a release-branch tag, identical titles, unrelated titles, empty titles and version numbers.
+
+**Interview questions**
+1. *How do you find the differing words?* Longest common subsequence over the word lists: O(n×m) for two titles of n and m words,
+   which is tiny for titles. The words not in the common subsequence are the differences.
+2. *Why only show it when titles are close?* When most words differ, highlighting them all tells the reader nothing; the box is for the
+   "looks the same but isn't" case, which is where a 94% score misleads.
+3. *Where did the idea come from?* A real user's feedback after DEV Community shared the post. I shipped it within a day, tested it
+   at phone width in both themes, and ran it over every live report before deploying.

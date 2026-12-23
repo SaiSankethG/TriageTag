@@ -145,6 +145,11 @@
   .side .issue-text p { white-space: pre-wrap; margin: 0; font: 14px/1.55 var(--body); }
   .side .issue-text pre.code { margin: 0; padding: 8px 10px; border-radius: 6px; background: var(--paper); border: 1px solid var(--line);
                                font: 14px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }   /* Round 21 */
+  /* "What's different" above the two cards: the words that differ between the two titles (reader feedback, Dec 2026) */
+  .diff { display: grid; gap: 4px; background: var(--blue-tint); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px;
+          font-size: 14px; overflow-wrap: anywhere; }
+  .diff .who-said { color: var(--muted); }
+  .diff mark { background: var(--amber); color: var(--on-amber); font-weight: 600; border-radius: 3px; padding: 0 2px; }
   .fixed { background: var(--amber-tint); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 14px; }
   .row { padding: 10px 0; border-top: 1px solid var(--line); }
   .row:first-of-type { border-top: 0; padding-top: 2px; }
@@ -530,6 +535,86 @@
     return button;
   }
 
+  // --- "What's different": the words that differ between this issue's title and its best match ---
+  // Flaky-test reports share one format, so two different tests can be 94% similar and differ in a single word
+  // (RoleInvalidationClusterTest vs GroupInvalidationClusterTest), which is easy to miss on a phone. Titles are split into
+  // words at spaces, capitals, digits and punctuation; a longest-common-subsequence table finds the fewest words that differ.
+  // TITLE_DIFF_START (scripts/title-diff-check.js tests the code between the two markers)
+  function titleWords(title) {
+    return [...(title || '').matchAll(/[A-Z]?[a-z]+|[A-Z]+(?![a-z])|\d+/g)]
+      .map(m => ({ lower: m[0].toLowerCase(), start: m.index, end: m.index + m[0].length }));
+  }
+
+  /** The part of the title around the differing words: the whole word between spaces, cut to its dotted part if very long. */
+  function titleSnippets(title, words) {
+    const snippets = [];
+    for (const seg of (title || '').matchAll(/\S+/g)) {
+      let from = seg.index, to = seg.index + seg[0].length;
+      const inside = words.filter(w => w.start >= from && w.end <= to);
+      if (!inside.length) continue;
+      if (to - from > 32) {   // e.g. org.keycloak.testsuite.cluster.RoleInvalidationClusterTest#crudWithoutFailover
+        const stop = /[.#/:()\[\]]/;
+        let a = inside[0].start, b = inside[inside.length - 1].end;
+        while (a > from && !stop.test(title[a - 1])) a--;
+        while (b < to && !stop.test(title[b])) b++;
+        from = a; to = b;
+      }
+      const marks = [];
+      for (const w of inside) {   // "3", "4", "x" in [3.4.x] become one mark when only punctuation is between them
+        const last = marks[marks.length - 1];
+        if (last && /^[^A-Za-z0-9\s]*$/.test(title.slice(last[1] + from, w.start))) last[1] = w.end - from;
+        else marks.push([w.start - from, w.end - from]);
+      }
+      snippets.push({ text: title.slice(from, to), marks });
+    }
+    return snippets;
+  }
+
+  /** status: "same" (no word differs), "close" (1 to 3 words differ on each side, most words shared) or "different". */
+  function titleDiff(a, b) {
+    const x = titleWords(a), y = titleWords(b);
+    const lcs = Array.from({ length: x.length + 1 }, () => new Array(y.length + 1).fill(0));
+    for (let i = x.length - 1; i >= 0; i--) {
+      for (let j = y.length - 1; j >= 0; j--) {
+        lcs[i][j] = x[i].lower === y[j].lower ? lcs[i + 1][j + 1] + 1 : Math.max(lcs[i + 1][j], lcs[i][j + 1]);
+      }
+    }
+    const onlyA = [], onlyB = [];
+    let i = 0, j = 0;
+    while (i < x.length && j < y.length) {
+      if (x[i].lower === y[j].lower) { i++; j++; }
+      else if (lcs[i + 1][j] >= lcs[i][j + 1]) onlyA.push(x[i++]);
+      else onlyB.push(y[j++]);
+    }
+    onlyA.push(...x.slice(i)); onlyB.push(...y.slice(j));
+    const shared = lcs[0][0], longest = Math.max(x.length, y.length);
+    const status = !onlyA.length && !onlyB.length ? 'same'
+      : onlyA.length <= 3 && onlyB.length <= 3 && shared >= 0.6 * longest ? 'close' : 'different';
+    return { status, a: titleSnippets(a, onlyA), b: titleSnippets(b, onlyB) };
+  }
+  // TITLE_DIFF_END
+
+  /** The "What's different" box, or null when the titles are too different for it to help. */
+  function diffBox(title, top) {
+    const d = titleDiff(title, top.title);
+    if (d.status === 'different') return null;
+    if (d.status === 'same') {
+      return el('div', { class: 'diff' }, el('span', {}, el('strong', {}, "What's different: "),
+        'the titles are the same, so compare the descriptions below.'));
+    }
+    const marked = (s) => {
+      const out = [];
+      let at = 0;
+      for (const [from, to] of s.marks) { out.push(s.text.slice(at, from), el('mark', {}, s.text.slice(from, to))); at = to; }
+      out.push(s.text.slice(at));
+      return el('span', {}, ...out);
+    };
+    const line = (who, snippets) => el('span', {}, el('span', { class: 'who-said' }, who),
+      ...(snippets.length ? snippets.flatMap((s, k) => k ? [', ', marked(s)] : [marked(s)]) : [el('span', { class: 'who-said' }, 'nothing extra')]));
+    return el('div', { class: 'diff' }, el('strong', {}, "What's different"),
+      line('This issue: ', d.a), line(`#${top.number}: `, d.b));
+  }
+
   function render(r) {
     const card = r.issue;
     const t = fromReport(r);
@@ -604,6 +689,7 @@
             'Not available for this repository. ', notAvailable.fixedHint)
           : r.fixedHint ? el('div', { class: 'fixed' }, el('strong', {}, 'Already fixed? '), r.fixedHint.text, ' ',
             r.fixedHint.closerUrl ? link(r.fixedHint.closerUrl, 'See the fix') : null) : null,
+        diffBox(r.title, top),
         el('div', { class: 'side' },
           el('div', {}, el('h3', {}, 'This issue, ', el('span', { class: 'num' }, `#${r.number}`)), el('div', { class: 'sub' }, `${stateText(card.state, card.stateReason)}, opened ${fmtDate(card.createdAt)}`),
             issueText(cut(card.bodyStart.slice(0, 600), card.bodyLength))),
